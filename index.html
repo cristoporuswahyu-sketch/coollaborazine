@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coollaborazine — Digital Library</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #181c24;
+      color: #f4f4f6;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 12px;
+      padding: 0 16px;
+    }
+    .header h1 {
+      font-size: 1.15rem;
+      letter-spacing: 2px;
+      color: #4ade80;
+    }
+    .header p {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    canvas {
+      background-color: #232936;
+      border: 4px solid #374151;
+      border-radius: 6px;
+      image-rendering: pixelated;
+      max-width: 95vw;
+    }
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      gap: 20px;
+    }
+    button {
+      background: #374151;
+      color: #fff;
+      border: 2px solid #4b5563;
+      padding: 14px 28px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    button:active {
+      background: #4ade80;
+      color: #111827;
+      border-color: #4ade80;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>COOLLABORAZINE LIBRARY — FASE 1</h1>
+    <p>Tekan & tahan tombol <b>KIRI</b> atau <b>KANAN</b> untuk berjalan</p>
+  </div>
+
+  <canvas id="gameCanvas" width="800" height="360"></canvas>
+
+  <div class="controls">
+    <button id="btnLeft">◀ KIRI</button>
+    <button id="btnRight">KANAN ▶</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const frameFiles = ['IMG_2705.PNG', 'IMG_2706.PNG', 'IMG_2707.PNG', 'IMG_2708.PNG'];
+    const sprites = [];
+    let loadedCount = 0;
+    let loadError = false;
+
+    frameFiles.forEach((file, index) => {
+      const img = new Image();
+      img.src = file;
+      img.onload = () => { loadedCount++; };
+      img.onerror = () => { loadError = true; };
+      sprites[index] = img;
+    });
+
+    const player = {
+      x: 400,
+      y: 235,
+      size: 140,
+      speed: 3.5,
+      facingRight: false,
+      currentFrame: 1,
+      frameTimer: 0,
+      frameInterval: 130
+    };
+
+    const keys = { left: false, right: false };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = false;
+    });
+
+    const btnLeft = document.getElementById('btnLeft');
+    const btnRight = document.getElementById('btnRight');
+
+    const stopLeft = () => { keys.left = false; };
+    const stopRight = () => { keys.right = false; };
+
+    btnLeft.addEventListener('mousedown', () => keys.left = true);
+    btnLeft.addEventListener('mouseup', stopLeft);
+    btnLeft.addEventListener('mouseleave', stopLeft);
+    btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); keys.left = true; });
+    btnLeft.addEventListener('touchend', stopLeft);
+    btnLeft.addEventListener('touchcancel', stopLeft);
+
+    btnRight.addEventListener('mousedown', () => keys.right = true);
+    btnRight.addEventListener('mouseup', stopRight);
+    btnRight.addEventListener('mouseleave', stopRight);
+    btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); keys.right = true; });
+    btnRight.addEventListener('touchend', stopRight);
+    btnRight.addEventListener('touchcancel', stopRight);
+
+    let lastTime = 0;
+
+    function gameLoop(timestamp) {
+      const deltaTime = timestamp - lastTime;
+      lastTime = timestamp;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = false;
+
+      // Lantai sementara
+      ctx.fillStyle = '#161922';
+      ctx.fillRect(0, 295, canvas.width, 65);
+      ctx.fillStyle = '#374151';
+      ctx.fillRect(0, 295, canvas.width, 4);
+
+      if (loadError) {
+        ctx.fillStyle = '#f87171';
+        ctx.font = '15px Courier New';
+        ctx.textAlign = 'center';
+        ctx.fillText('Gambar tidak terbaca! Pastikan IMG_2705.PNG - IMG_2708.PNG ada di repository.', canvas.width / 2, 160);
+      } else if (loadedCount === frameFiles.length) {
+        let isMoving = false;
+
+        if (keys.left) {
+          player.x -= player.speed;
+          player.facingRight = false;
+          isMoving = true;
+        }
+        if (keys.right) {
+          player.x += player.speed;
+          player.facingRight = true;
+          isMoving = true;
+        }
+
+        const halfSize = player.size / 2;
+        if (player.x < halfSize) player.x = halfSize;
+        if (player.x > canvas.width - halfSize) player.x = canvas.width - halfSize;
+
+        if (isMoving) {
+          player.frameTimer += deltaTime;
+          if (player.frameTimer >= player.frameInterval) {
+            player.currentFrame = (player.currentFrame + 1) % sprites.length;
+            player.frameTimer = 0;
+          }
+        } else {
+          player.currentFrame = 1;
+          player.frameTimer = 0;
+        }
+
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        if (player.facingRight) {
+          ctx.scale(-1, 1);
+        }
+        const activeImg = sprites[player.currentFrame];
+        ctx.drawImage(activeImg, -halfSize, -halfSize, player.size, player.size);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
