@@ -85,9 +85,17 @@
     const ctx = canvas.getContext('2d');
 
     const frameFiles = ['IMG_2705.PNG', 'IMG_2706.PNG', 'IMG_2707.PNG', 'IMG_2708.PNG'];
+    const idleFile = 'idle.png';
+
     const sprites = [];
+    const idleSprite = new Image();
     let loadedCount = 0;
     let loadError = false;
+    const totalImages = frameFiles.length + 1;
+
+    idleSprite.src = idleFile;
+    idleSprite.onload = () => { loadedCount++; };
+    idleSprite.onerror = () => { loadError = true; };
 
     frameFiles.forEach((file, index) => {
       const img = new Image();
@@ -103,7 +111,7 @@
       size: 140,
       speed: 3.5,
       facingRight: false,
-      currentFrame: 1,
+      currentFrame: 0,
       frameTimer: 0,
       frameInterval: 130
     };
@@ -159,8 +167,8 @@
         ctx.fillStyle = '#f87171';
         ctx.font = '15px Courier New';
         ctx.textAlign = 'center';
-        ctx.fillText('Gambar tidak terbaca! Pastikan IMG_2705.PNG - IMG_2708.PNG ada di repository.', canvas.width / 2, 160);
-      } else if (loadedCount === frameFiles.length) {
+        ctx.fillText('Gambar tidak terbaca! Pastikan idle.png dan IMG_2705 - IMG_2708 ada di repo.', canvas.width / 2, 160);
+      } else if (loadedCount === totalImages) {
         let isMoving = false;
 
         if (keys.left) {
@@ -185,7 +193,7 @@
             player.frameTimer = 0;
           }
         } else {
-          player.currentFrame = 1;
+          player.currentFrame = 0;
           player.frameTimer = 0;
         }
 
@@ -194,7 +202,7 @@
         if (player.facingRight) {
           ctx.scale(-1, 1);
         }
-        const activeImg = sprites[player.currentFrame];
+        const activeImg = isMoving ? sprites[player.currentFrame] : idleSprite;
         ctx.drawImage(activeImg, -halfSize, -halfSize, player.size, player.size);
         ctx.restore();
       }
