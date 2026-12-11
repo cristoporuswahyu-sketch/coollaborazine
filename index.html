@@ -85,7 +85,7 @@
     const ctx = canvas.getContext('2d');
 
     const frameFiles = ['IMG_2705.PNG', 'IMG_2706.PNG', 'IMG_2707.PNG', 'IMG_2708.PNG'];
-    const idleFile = 'idle.png';
+    const idleFile = 'idle.PNG';
 
     const sprites = [];
     const idleSprite = new Image();
@@ -167,7 +167,7 @@
         ctx.fillStyle = '#f87171';
         ctx.font = '15px Courier New';
         ctx.textAlign = 'center';
-        ctx.fillText('Gambar tidak terbaca! Pastikan idle.png dan IMG_2705 - IMG_2708 ada di repo.', canvas.width / 2, 160);
+        ctx.fillText('Gambar tidak terbaca! Pastikan idle.PNG dan IMG_2705 - IMG_2708 ada di repo.', canvas.width / 2, 160);
       } else if (loadedCount === totalImages) {
         let isMoving = false;
 
