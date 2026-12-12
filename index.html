@@ -15,18 +15,17 @@
       align-items: center;
       justify-content: center;
       width: 100vw;
-      height: 100dvh;
+      height: 100vh;
       overflow: hidden;
       touch-action: manipulation;
-      padding: 12px;
-      gap: 12px;
+      padding: 10px;
     }
     .top-bar {
       background: rgba(15, 23, 42, 0.85);
       border: 2px solid #374151;
       border-radius: 999px;
       padding: 5px 18px;
-      text-align: center;
+      margin-bottom: 10px;
     }
     .top-bar h1 {
       font-size: 0.85rem;
@@ -39,24 +38,21 @@
       border: 3px solid #374151;
       border-radius: 8px;
       image-rendering: pixelated;
-      width: min(96vw, 1260px);
+      max-width: 96vw;
+      max-height: 74vh;
+      width: auto;
       height: auto;
-      max-height: 74dvh;
-      aspect-ratio: 1260 / 540;
-      object-fit: contain;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      display: block;
     }
     .controls {
-      width: min(96vw, 1260px);
+      width: 96vw;
+      max-width: 1260px;
+      margin-top: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
     }
-    .move-group {
-      display: flex;
-      gap: 12px;
-    }
+    .move-group { display: flex; gap: 12px; }
     button {
       background: #1f2937;
       color: #fff;
@@ -71,25 +67,13 @@
       -webkit-user-select: none;
       -webkit-touch-callout: none;
     }
-    button:active {
-      background: #4ade80;
-      color: #111827;
-      border-color: #4ade80;
-    }
+    button:active { background: #4ade80; color: #111827; border-color: #4ade80; }
     button:disabled { opacity: 0.5; }
-    #btnAction {
-      background: #161d29;
-      color: #9ca3af;
-      min-width: 150px;
-    }
-    #btnAction.ready {
-      background: #f59e0b;
-      border-color: #fde68a;
-      color: #111827;
-    }
+    #btnAction { background: #161d29; color: #9ca3af; min-width: 150px; }
+    #btnAction.ready { background: #f59e0b; border-color: #fde68a; color: #111827; }
     .modal-overlay {
       position: fixed;
-      inset: 0;
+      top: 0; left: 0; right: 0; bottom: 0;
       background: rgba(10, 13, 20, 0.92);
       display: none;
       align-items: center;
@@ -103,10 +87,10 @@
       border: 4px solid #f472b6;
       border-radius: 10px;
       width: 100%;
-      max-width: 440px;
-      max-height: 92dvh;
+      max-width: 430px;
+      max-height: 90vh;
       overflow-y: auto;
-      padding: 18px;
+      padding: 16px;
       text-align: center;
     }
     .pb-top {
@@ -115,80 +99,53 @@
       align-items: center;
       margin-bottom: 12px;
       border-bottom: 2px dashed #374151;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
-    .pb-top h2 { font-size: 1rem; color: #f472b6; }
+    .pb-top h2 { font-size: 0.95rem; color: #f472b6; }
     .btn-close-pb { padding: 6px 12px; font-size: 0.85rem; }
     .camera-box {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
+      height: 260px;
       background: #0f131a;
       border: 3px solid #4b5563;
       border-radius: 6px;
       overflow: hidden;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    video#pbVideo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-    }
+    video#pbVideo { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
     .countdown-badge {
       position: absolute;
-      inset: 0;
+      top: 0; left: 0; right: 0; bottom: 0;
       display: none;
       align-items: center;
       justify-content: center;
       font-size: 4rem;
       font-weight: bold;
       color: #fff;
-      background: rgba(0, 0, 0, 0.3);
+      background: rgba(0, 0, 0, 0.35);
     }
     .flash-fx {
       position: absolute;
-      inset: 0;
+      top: 0; left: 0; right: 0; bottom: 0;
       background: #fff;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease-out;
+      transition: opacity 0.2s ease-out;
     }
-    .pb-status {
-      font-size: 0.82rem;
-      color: #d1d5db;
-      margin-bottom: 12px;
-      min-height: 20px;
-    }
-    .strip-result {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .strip-result img {
-      max-height: 48dvh;
-      width: auto;
-      border: 3px solid #4ade80;
-      border-radius: 4px;
-    }
-    .pb-actions {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .pb-status { font-size: 0.82rem; color: #d1d5db; margin-bottom: 10px; min-height: 18px; }
+    .strip-result { display: none; flex-direction: column; align-items: center; gap: 10px; }
+    .strip-result img { max-height: 46vh; width: auto; border: 3px solid #4ade80; border-radius: 4px; }
+    .pb-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
     .btn-snap { background: #f472b6; border-color: #f9a8d4; color: #111827; }
     .btn-save {
       background: #4ade80;
-      border-color: #86efac;
       color: #111827;
       text-decoration: none;
-      padding: 12px 20px;
+      padding: 12px 18px;
       font-weight: bold;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
   </style>
 </head>
@@ -220,14 +177,14 @@
           <div id="countdownBadge" class="countdown-badge">3</div>
           <div id="flashFx" class="flash-fx"></div>
         </div>
-        <p id="pbStatus" class="pb-status">Siap bergaya! Klik tombol di bawah untuk 3 pose otomatis.</p>
+        <p id="pbStatus" class="pb-status">Siap bergaya! Klik tombol di bawah untuk 3 pose.</p>
         <div class="pb-actions">
           <button id="btnStartSnap" class="btn-snap">📸 MULAI FOTO (3 POSE)</button>
         </div>
       </div>
       <div id="resultStage" class="strip-result">
-        <img id="stripPreview" alt="Hasil Photostrip Coollaborazine" />
-        <p class="pb-status">Tekan <b>SIMPAN FOTO</b> atau tekan tahan gambar untuk menyimpan.</p>
+        <img id="stripPreview" alt="Hasil Photostrip" />
+        <p class="pb-status">Tekan <b>SIMPAN FOTO</b> atau tekan tahan gambar untuk simpan.</p>
         <div class="pb-actions">
           <a id="btnDownloadStrip" class="btn-save" download="coollaborazine-photobox.png">⬇ SIMPAN FOTO</a>
           <button id="btnRetake">🔄 FOTO ULANG</button>
@@ -243,114 +200,74 @@
 
     const WORLD_WIDTH = 2100;
     const WORLD_HEIGHT = 540;
-    const FLOOR_HEIGHT = 160;
-    const WALL_HEIGHT = WORLD_HEIGHT - FLOOR_HEIGHT;
+    const WALL_HEIGHT = 380;
 
-    function loadWithFallback(candidates, onSuccess, onAllFail) {
-      let idx = 0;
+    function loadImg(list, ok, fail) {
+      let i = 0;
       const img = new Image();
-      function tryNext() {
-        if (idx >= candidates.length) {
-          if (onAllFail) onAllFail();
-          return;
-        }
-        img.src = candidates[idx++];
+      function next() {
+        if (i >= list.length) { if (fail) fail(); return; }
+        img.src = list[i++];
       }
-      img.onload = () => { if (onSuccess) onSuccess(img); };
-      img.onerror = tryNext;
-      tryNext();
+      img.onload = () => { if (ok) ok(img); };
+      img.onerror = next;
+      next();
       return img;
     }
 
-    let bgLoaded = false;
-    let bgFailed = false;
-    const lobbyBg = loadWithFallback(
-      ['lobby_bg.PNG', 'lobby_bg.png', 'lobby_bg.png.PNG', 'Lobby_bg.PNG', 'lobby_bg.JPG', 'lobby_bg.jpg'],
-      () => { bgLoaded = true; },
-      () => { bgFailed = true; }
+    let bgReady = false, bgErr = false;
+    const lobbyBg = loadImg(
+      ['lobby_bg.PNG', 'lobby_bg.png', 'lobby_bg.png.PNG', 'Lobby_bg.PNG'],
+      () => { bgReady = true; },
+      () => { bgErr = true; }
     );
 
-    const frameFiles = ['IMG_2705.PNG', 'IMG_2706.PNG', 'IMG_2707.PNG', 'IMG_2708.PNG'];
-    const sprites = [];
-    let walkLoaded = 0;
-    let charError = '';
-
-    frameFiles.forEach((file, index) => {
-      sprites[index] = loadWithFallback(
-        [file, file.toLowerCase()],
-        () => { walkLoaded++; },
-        () => { charError = file + ' gagal dimuat'; }
-      );
+    const walkFiles = ['IMG_2705.PNG', 'IMG_2706.PNG', 'IMG_2707.PNG', 'IMG_2708.PNG'];
+    const walkSprites = [];
+    let walkOk = 0, errMsg = '';
+    walkFiles.forEach((f, idx) => {
+      walkSprites[idx] = loadImg([f, f.toLowerCase()], () => { walkOk++; }, () => { errMsg = f + ' error'; });
     });
 
-    let idle1Loaded = false;
-    let idle2Loaded = false;
-    const idle1 = loadWithFallback(
-      ['idle.PNG', 'idle.png', 'idle.png.PNG'],
-      () => { idle1Loaded = true; },
-      () => { charError = 'idle.PNG gagal dimuat'; }
-    );
-    const idle2 = loadWithFallback(
-      ['idle2.PNG', 'idle2.png', 'idle2.png.PNG'],
-      () => { idle2Loaded = true; }
-    );
+    let idle1Ok = false, idle2Ok = false;
+    const idle1 = loadImg(['idle.PNG', 'idle.png', 'idle.png.PNG'], () => { idle1Ok = true; }, () => { errMsg = 'idle.PNG error'; });
+    const idle2 = loadImg(['idle2.PNG', 'idle2.png', 'idle2.png.PNG'], () => { idle2Ok = true; });
 
     const zones = [
       { id: 'entrance', name: 'ENTRANCE', x: 60, w: 250, color: '#86efac', interactive: false },
-      {
-        id: 'reception', name: 'RECEPTION', x: 380, w: 260, color: '#fde047', interactive: true,
-        dialogTitle: 'RECEPTION — LIBRARIAN',
-        dialogText: 'Halo! Selamat datang di COOLLABORAZINE. Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library!'
-      },
-      {
-        id: 'campaign', name: 'CAMPAIGN', x: 710, w: 260, color: '#c4b5fd', interactive: true,
-        dialogTitle: 'CAMPAIGN BOARD',
-        dialogText: 'Info Open Submission aktif & arsip campaign edisi sebelumnya akan tampil di papan ini.'
-      },
-      {
-        id: 'dressroom', name: 'DRESS ROOM', x: 1040, w: 260, color: '#93c5fd', interactive: true,
-        dialogTitle: 'DRESS ROOM',
-        dialogText: 'Pintu menuju ruang ganti! Peserta campaign yang mendapat privilege bisa mengganti outfit di sini.'
-      },
+      { id: 'reception', name: 'RECEPTION', x: 380, w: 260, color: '#fde047', interactive: true, title: 'RECEPTION — LIBRARIAN', text: 'Selamat datang di COOLLABORAZINE! Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library.' },
+      { id: 'campaign', name: 'CAMPAIGN', x: 710, w: 260, color: '#c4b5fd', interactive: true, title: 'CAMPAIGN BOARD', text: 'Info Open Submission aktif & arsip campaign edisi sebelumnya tampil di papan ini.' },
+      { id: 'dressroom', name: 'DRESS ROOM', x: 1040, w: 260, color: '#93c5fd', interactive: true, title: 'DRESS ROOM', text: 'Pintu ruang ganti! Peserta campaign dengan privilege bisa mengganti outfit di sini.' },
       { id: 'photobox', name: 'PHOTOBOX', x: 1370, w: 260, color: '#f472b6', interactive: true, action: 'photobox' },
-      {
-        id: 'library', name: 'LIBRARY', x: 1700, w: 300, color: '#fca5a5', interactive: true,
-        dialogTitle: 'LIBRARY ENTRANCE',
-        dialogText: 'Pintu utama menuju ruang koleksi zine COOLLABORAZINE.'
-      }
+      { id: 'library', name: 'LIBRARY', x: 1700, w: 300, color: '#fca5a5', interactive: true, title: 'LIBRARY ENTRANCE', text: 'Pintu utama menuju ruang koleksi zine COOLLABORAZINE.' }
     ];
 
-    // Posisi Y karakter diturunkan ke 334 agar sepatu menapak di tengah lantai
     const player = {
       x: 185, y: 334, size: 330, speed: 4.8,
-      facingRight: true, currentFrame: 0, frameTimer: 0, frameInterval: 125,
+      facingRight: true, frame: 0, timer: 0, interval: 125,
       idleFrame: 0, idleTimer: 0, idleInterval: 420
     };
 
-    let cameraX = 0;
-    let activeZone = null;
-    let activeDialog = null;
-    let isPhotoboxOpen = false;
+    let camX = 0, activeZone = null, dialog = null, pbOpen = false;
     const keys = { left: false, right: false };
 
-    function triggerInteraction() {
-      if (isPhotoboxOpen) return;
-      if (activeDialog) { activeDialog = null; return; }
+    function interact() {
+      if (pbOpen) return;
+      if (dialog) { dialog = null; return; }
       if (activeZone && activeZone.interactive) {
         if (activeZone.action === 'photobox') openPhotobox();
-        else activeDialog = { title: activeZone.dialogTitle, text: activeZone.dialogText };
+        else dialog = { title: activeZone.title, text: activeZone.text };
       }
     }
 
     window.addEventListener('keydown', (e) => {
-      if (isPhotoboxOpen) { if (e.key === 'Escape') closePhotobox(); return; }
+      if (pbOpen) { if (e.key === 'Escape') closePhotobox(); return; }
       const k = e.key.toLowerCase();
       if (e.key === 'ArrowLeft' || k === 'a') keys.left = true;
       if (e.key === 'ArrowRight' || k === 'd') keys.right = true;
-      if (k === 'e' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerInteraction(); }
-      if (e.key === 'Escape') activeDialog = null;
+      if (k === 'e' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); interact(); }
+      if (e.key === 'Escape') dialog = null;
     });
-
     window.addEventListener('keyup', (e) => {
       const k = e.key.toLowerCase();
       if (e.key === 'ArrowLeft' || k === 'a') keys.left = false;
@@ -359,145 +276,243 @@
 
     const btnLeft = document.getElementById('btnLeft');
     const btnRight = document.getElementById('btnRight');
-    const stopLeft = () => { keys.left = false; };
-    const stopRight = () => { keys.right = false; };
+    btnLeft.onmousedown = () => keys.left = true;
+    btnLeft.onmouseup = btnLeft.onmouseleave = () => keys.left = false;
+    btnLeft.ontouchstart = (e) => { e.preventDefault(); keys.left = true; };
+    btnLeft.ontouchend = btnLeft.ontouchcancel = () => keys.left = false;
 
-    btnLeft.addEventListener('mousedown', () => keys.left = true);
-    btnLeft.addEventListener('mouseup', stopLeft);
-    btnLeft.addEventListener('mouseleave', stopLeft);
-    btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); keys.left = true; });
-    btnLeft.addEventListener('touchend', stopLeft);
-    btnLeft.addEventListener('touchcancel', stopLeft);
+    btnRight.onmousedown = () => keys.right = true;
+    btnRight.onmouseup = btnRight.onmouseleave = () => keys.right = false;
+    btnRight.ontouchstart = (e) => { e.preventDefault(); keys.right = true; };
+    btnRight.ontouchend = btnRight.ontouchcancel = () => keys.right = false;
+    btnAction.onclick = (e) => { e.preventDefault(); interact(); };
 
-    btnRight.addEventListener('mousedown', () => keys.right = true);
-    btnRight.addEventListener('mouseup', stopRight);
-    btnRight.addEventListener('mouseleave', stopRight);
-    btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); keys.right = true; });
-    btnRight.addEventListener('touchend', stopRight);
-    btnRight.addEventListener('touchcancel', stopRight);
-
-    btnAction.addEventListener('click', (e) => { e.preventDefault(); triggerInteraction(); });
-
-    const photoboxModal = document.getElementById('photoboxModal');
-    const btnClosePb = document.getElementById('btnClosePb');
+    const pbModal = document.getElementById('photoboxModal');
     const pbVideo = document.getElementById('pbVideo');
-    const countdownBadge = document.getElementById('countdownBadge');
-    const flashFx = document.getElementById('flashFx');
+    const badge = document.getElementById('countdownBadge');
+    const flash = document.getElementById('flashFx');
     const pbStatus = document.getElementById('pbStatus');
-    const btnStartSnap = document.getElementById('btnStartSnap');
-    const cameraStage = document.getElementById('cameraStage');
-    const resultStage = document.getElementById('resultStage');
-    const stripPreview = document.getElementById('stripPreview');
-    const btnDownloadStrip = document.getElementById('btnDownloadStrip');
-    const btnRetake = document.getElementById('btnRetake');
-
-    let mediaStream = null;
-    let isSnapping = false;
+    const btnSnap = document.getElementById('btnStartSnap');
+    const btnClosePb = document.getElementById('btnClosePb');
+    const camStage = document.getElementById('cameraStage');
+    const resStage = document.getElementById('resultStage');
+    const stripImg = document.getElementById('stripPreview');
+    const btnSave = document.getElementById('btnDownloadStrip');
+    let stream = null, snapping = false;
 
     async function openPhotobox() {
-      keys.left = false;
-      keys.right = false;
-      isPhotoboxOpen = true;
-      photoboxModal.classList.add('open');
-      cameraStage.style.display = 'block';
-      resultStage.style.display = 'none';
-      btnStartSnap.disabled = true;
-      pbStatus.textContent = 'Menghubungkan ke kamera device...';
-
+      keys.left = keys.right = false;
+      pbOpen = true;
+      pbModal.classList.add('open');
+      camStage.style.display = 'block';
+      resStage.style.display = 'none';
+      btnSnap.disabled = true;
+      pbStatus.textContent = 'Menghubungkan kamera...';
       try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-        pbVideo.srcObject = mediaStream;
-        pbStatus.textContent = 'Siap bergaya! Klik tombol di bawah untuk 3 pose otomatis.';
-        btnStartSnap.disabled = false;
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        pbVideo.srcObject = stream;
+        pbStatus.textContent = 'Siap bergaya! Klik tombol untuk 3 pose.';
+        btnSnap.disabled = false;
       } catch (err) {
-        pbStatus.textContent = 'Akses kamera ditolak atau tidak tersedia.';
+        pbStatus.textContent = 'Izin kamera ditolak atau tidak tersedia.';
       }
     }
 
     function closePhotobox() {
-      if (isSnapping) return;
-      if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+      if (snapping) return;
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
       pbVideo.srcObject = null;
-      photoboxModal.classList.remove('open');
-      isPhotoboxOpen = false;
+      pbModal.classList.remove('open');
+      pbOpen = false;
     }
 
-    btnClosePb.addEventListener('click', closePhotobox);
-    btnRetake.addEventListener('click', () => {
-      resultStage.style.display = 'none';
-      cameraStage.style.display = 'block';
-      pbStatus.textContent = 'Siap bergaya! Klik tombol di bawah untuk 3 pose otomatis.';
-    });
+    btnClosePb.onclick = closePhotobox;
+    document.getElementById('btnRetake').onclick = () => {
+      resStage.style.display = 'none';
+      camStage.style.display = 'block';
+      pbStatus.textContent = 'Siap bergaya! Klik tombol untuk 3 pose.';
+    };
 
-    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
-    btnStartSnap.addEventListener('click', async () => {
-      if (isSnapping || !mediaStream) return;
-      isSnapping = true;
-      btnStartSnap.disabled = true;
-      btnClosePb.disabled = true;
-      const capturedFrames = [];
+    btnSnap.onclick = async () => {
+      if (snapping || !stream) return;
+      snapping = true; btnSnap.disabled = true; btnClosePb.disabled = true;
+      const shots = [];
+      for (let s = 1; s <= 3; s++) {
+        pbStatus.textContent = `Pose ${s} dari 3...`;
+        badge.style.display = 'flex';
+        for (let c = 3; c >= 1; c--) { badge.textContent = c; await wait(800); }
+        badge.style.display = 'none';
+        flash.style.opacity = '0.95';
+        setTimeout(() => { flash.style.opacity = '0'; }, 180);
 
-      for (let shot = 1; shot <= 3; shot++) {
-        pbStatus.textContent = `Pose ${shot} dari 3 — Siap-siap...`;
-        countdownBadge.style.display = 'flex';
-        for (let count = 3; count >= 1; count--) {
-          countdownBadge.textContent = count;
-          await sleep(850);
-        }
-        countdownBadge.style.display = 'none';
-        flashFx.style.opacity = '0.95';
-        setTimeout(() => { flashFx.style.opacity = '0'; }, 180);
-
-        const snapCanvas = document.createElement('canvas');
-        snapCanvas.width = 480;
-        snapCanvas.height = 360;
-        const sCtx = snapCanvas.getContext('2d');
-        const vw = pbVideo.videoWidth || 640;
-        const vh = pbVideo.videoHeight || 480;
-        const targetRatio = 4 / 3;
-        const videoRatio = vw / vh;
+        const cnv = document.createElement('canvas');
+        cnv.width = 480; cnv.height = 360;
+        const c2 = cnv.getContext('2d');
+        const vw = pbVideo.videoWidth || 640, vh = pbVideo.videoHeight || 480;
+        const r = 4 / 3, vr = vw / vh;
         let sx = 0, sy = 0, sw = vw, sh = vh;
-        if (videoRatio > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
-        else { sh = vw / targetRatio; sy = (vh - sh) / 2; }
-
-        sCtx.save();
-        sCtx.translate(snapCanvas.width, 0);
-        sCtx.scale(-1, 1);
-        sCtx.drawImage(pbVideo, sx, sy, sw, sh, 0, 0, snapCanvas.width, snapCanvas.height);
-        sCtx.restore();
-        capturedFrames.push(snapCanvas);
-        await sleep(450);
+        if (vr > r) { sw = vh * r; sx = (vw - sw) / 2; } else { sh = vw / r; sy = (vh - sh) / 2; }
+        c2.save(); c2.translate(480, 0); c2.scale(-1, 1);
+        c2.drawImage(pbVideo, sx, sy, sw, sh, 0, 0, 480, 360);
+        c2.restore();
+        shots.push(cnv);
+        await wait(400);
       }
 
-      const stripCanvas = document.createElement('canvas');
-      const pad = 24, photoW = 360, photoH = 270, headerH = 64, footerH = 66, gap = 16;
-      stripCanvas.width = photoW + pad * 2;
-      stripCanvas.height = headerH + (photoH * 3) + (gap * 2) + footerH;
-      const stCtx = stripCanvas.getContext('2d');
+      const strip = document.createElement('canvas');
+      strip.width = 408; strip.height = 972;
+      const sc = strip.getContext('2d');
+      sc.fillStyle = '#141923'; sc.fillRect(0, 0, 408, 972);
+      sc.strokeStyle = '#4ade80'; sc.lineWidth = 6; sc.strokeRect(3, 3, 402, 966);
+      sc.fillStyle = '#4ade80'; sc.font = 'bold 20px Courier New'; sc.textAlign = 'center';
+      sc.fillText('COOLLABORAZINE', 204, 34);
+      sc.fillStyle = '#f472b6'; sc.font = 'bold 12px Courier New';
+      sc.fillText('★ DIGITAL LIBRARY PHOTOBOOTH ★', 204, 52);
 
-      stCtx.fillStyle = '#141923';
-      stCtx.fillRect(0, 0, stripCanvas.width, stripCanvas.height);
-      stCtx.strokeStyle = '#4ade80';
-      stCtx.lineWidth = 6;
-      stCtx.strokeRect(3, 3, stripCanvas.width - 6, stripCanvas.height - 6);
-
-      stCtx.fillStyle = '#4ade80';
-      stCtx.font = 'bold 20px Courier New';
-      stCtx.textAlign = 'center';
-      stCtx.fillText('COOLLABORAZINE', stripCanvas.width / 2, 34);
-      stCtx.fillStyle = '#f472b6';
-      stCtx.font = 'bold 12px Courier New';
-      stCtx.fillText('★ DIGITAL LIBRARY PHOTOBOOTH ★', stripCanvas.width / 2, 52);
-
-      capturedFrames.forEach((frame, idx) => {
-        const py = headerH + idx * (photoH + gap);
-        stCtx.drawImage(frame, pad, py, photoW, photoH);
-        stCtx.strokeStyle = '#374151';
-        stCtx.lineWidth = 3;
-        stCtx.strokeRect(pad, py, photoW, photoH);
+      shots.forEach((f, i) => {
+        const y = 64 + i * 286;
+        sc.drawImage(f, 24, y, 360, 270);
+        sc.strokeStyle = '#374151'; sc.lineWidth = 3; sc.strokeRect(24, y, 360, 270);
       });
 
-      const today = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-      const footerY = stripCanvas.height - 36;
-      stCtx.fillStyle = '#f9fafb';
+      const d = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      sc.fillStyle = '#f9fafb'; sc.font = 'bold 13px Courier New';
+      sc.fillText(`VISITOR PASS • ${d}`, 204, 936);
+
+      const url = strip.toDataURL('image/png');
+      stripImg.src = url; btnSave.href = url;
+      camStage.style.display = 'none'; resStage.style.display = 'flex';
+      snapping = false; btnSnap.disabled = false; btnClosePb.disabled = false;
+    };
+
+    function wrap(txt, maxW) {
+      const words = txt.split(' '), lines = [];
+      let line = words[0];
+      for (let i = 1; i < words.length; i++) {
+        if (ctx.measureText(line + ' ' + words[i]).width < maxW) line += ' ' + words[i];
+        else { lines.push(line); line = words[i]; }
+      }
+      lines.push(line);
+      return lines;
+    }
+
+    let last = 0;
+    function loop(t) {
+      const dt = t - last; last = t;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = false;
+
+      const idles = idle2Ok ? [idle1, idle2] : [idle1];
+      const ready = walkOk === 4 && idle1Ok;
+      let moving = false;
+
+      if (!dialog && !pbOpen && ready) {
+        if (keys.left) { player.x -= player.speed; player.facingRight = false; moving = true; }
+        if (keys.right) { player.x += player.speed; player.facingRight = true; moving = true; }
+      }
+
+      if (player.x < 85) player.x = 85;
+      if (player.x > WORLD_WIDTH - 85) player.x = WORLD_WIDTH - 85;
+
+      if (moving) {
+        player.idleFrame = 0; player.idleTimer = 0; player.timer += dt;
+        if (player.timer >= player.interval) { player.frame = (player.frame + 1) % 4; player.timer = 0; }
+      } else {
+        player.frame = 0; player.timer = 0;
+        if (idles.length > 1) {
+          player.idleTimer += dt;
+          if (player.idleTimer >= player.idleInterval) { player.idleFrame = (player.idleFrame + 1) % idles.length; player.idleTimer = 0; }
+        }
+      }
+
+      activeZone = zones.find(z => player.x >= z.x && player.x <= z.x + z.w) || null;
+      if (dialog) { btnAction.textContent = 'TUTUP [X]'; btnAction.classList.add('ready'); }
+      else if (activeZone && activeZone.interactive) {
+        btnAction.textContent = activeZone.action === 'photobox' ? '📸 PHOTOBOX' : 'CEK ' + activeZone.name;
+        btnAction.classList.add('ready');
+      } else { btnAction.textContent = 'INTERAKSI'; btnAction.classList.remove('ready'); }
+
+      const target = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, player.x - canvas.width / 2));
+      camX += (target - camX) * 0.14;
+
+      ctx.save();
+      ctx.translate(-Math.round(camX), 0);
+
+      if (bgReady) ctx.drawImage(lobbyBg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      else {
+        ctx.fillStyle = '#1e2430'; ctx.fillRect(0, 0, WORLD_WIDTH, WALL_HEIGHT);
+        ctx.fillStyle = '#2d3545'; ctx.fillRect(0, WALL_HEIGHT, WORLD_WIDTH, 160);
+      }
+
+      zones.forEach((z) => {
+        const cur = activeZone && activeZone.id === z.id;
+        ctx.save();
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = cur ? z.color : 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = cur ? 3 : 1.5;
+        ctx.strokeRect(z.x, 120, z.w, WALL_HEIGHT - 120);
+        ctx.restore();
+
+        ctx.fillStyle = cur ? z.color : 'rgba(15,23,42,0.72)';
+        ctx.fillRect(z.x + 18, 90, z.w - 36, 24);
+        ctx.fillStyle = cur ? '#111827' : '#e5e7eb';
+        ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'center';
+        ctx.fillText(z.name, z.x + z.w / 2, 106);
+
+        if (z.interactive) {
+          const b = Math.sin(t / 220) * 4;
+          ctx.fillStyle = cur ? '#fbbf24' : 'rgba(255,255,255,0.55)';
+          ctx.font = 'bold 16px Courier New';
+          ctx.fillText(z.action === 'photobox' ? '[CAM]' : '[!]', z.x + z.w / 2, 154 + b);
+        }
+      });
+
+      if (ready) {
+        const half = player.size / 2;
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(player.x, player.y + half - 24, 62, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        if (player.facingRight) ctx.scale(-1, 1);
+        const img = moving ? walkSprites[player.frame] : idles[player.idleFrame % idles.length];
+        ctx.drawImage(img, -half, -half, player.size, player.size);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Mini-bar posisi
+      const px = canvas.width - 134;
+      ctx.fillStyle = 'rgba(17,24,39,0.75)'; ctx.fillRect(px, 14, 120, 14);
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.strokeRect(px, 14, 120, 14);
+      ctx.fillStyle = '#4ade80'; ctx.beginPath();
+      ctx.arc(px + (player.x / WORLD_WIDTH) * 110 + 5, 21, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      if (bgErr || errMsg) {
+        ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(14, 14, 340, 28);
+        ctx.fillStyle = '#f87171'; ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'left';
+        ctx.fillText(errMsg || 'lobby_bg belum ditemukan', 24, 32);
+      }
+
+      if (dialog) {
+        const bw = canvas.width - 40, by = canvas.height - 165;
+        ctx.fillStyle = 'rgba(15,23,42,0.96)'; ctx.fillRect(20, by, bw, 145);
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.strokeRect(20, by, bw, 145);
+        ctx.fillStyle = '#4ade80'; ctx.font = 'bold 15px Courier New'; ctx.textAlign = 'left';
+        ctx.fillText(dialog.title, 38, by + 30);
+        ctx.fillStyle = '#f3f4f6'; ctx.font = '14px Courier New';
+        wrap(dialog.text, bw - 36).forEach((l, i) => ctx.fillText(l, 38, by + 58 + i * 22));
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'right';
+        ctx.fillText('Tekan TUTUP [X] ▼', 20 + bw - 18, by + 131);
+      }
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
