@@ -329,8 +329,9 @@
       }
     ];
 
+    // Ukuran karakter diperbesar menjadi 280px dengan pijakan kaki sejajar di lantai
     const player = {
-      x: 185, y: 380, size: 180, speed: 4.2,
+      x: 185, y: 342, size: 280, speed: 4.5,
       facingRight: true, currentFrame: 0, frameTimer: 0, frameInterval: 125,
       idleFrame: 0, idleTimer: 0, idleInterval: 420
     };
@@ -558,8 +559,9 @@
       }
 
       const halfSize = player.size / 2;
-      if (player.x < halfSize + 10) player.x = halfSize + 10;
-      if (player.x > WORLD_WIDTH - halfSize - 10) player.x = WORLD_WIDTH - halfSize - 10;
+      const edgeMargin = 75;
+      if (player.x < edgeMargin) player.x = edgeMargin;
+      if (player.x > WORLD_WIDTH - edgeMargin) player.x = WORLD_WIDTH - edgeMargin;
 
       if (isMoving) {
         player.idleFrame = 0;
@@ -644,7 +646,7 @@
       if (readyToPlay) {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
         ctx.beginPath();
-        ctx.ellipse(player.x, player.y + halfSize - 10, 36, 9, 0, 0, Math.PI * 2);
+        ctx.ellipse(player.x, player.y + halfSize - 22, 54, 13, 0, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.save();
