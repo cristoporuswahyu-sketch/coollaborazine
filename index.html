@@ -18,18 +18,15 @@
       height: 100dvh;
       overflow: hidden;
       touch-action: manipulation;
+      padding: 12px;
+      gap: 12px;
     }
     .top-bar {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.85);
       border: 2px solid #374151;
       border-radius: 999px;
-      padding: 6px 16px;
-      z-index: 10;
-      pointer-events: none;
+      padding: 5px 18px;
+      text-align: center;
     }
     .top-bar h1 {
       font-size: 0.85rem;
@@ -42,38 +39,33 @@
       border: 3px solid #374151;
       border-radius: 8px;
       image-rendering: pixelated;
-      width: 98vw;
+      width: min(92vw, 860px);
       height: auto;
-      max-height: 92dvh;
-      aspect-ratio: 640 / 540;
+      max-height: 70dvh;
+      aspect-ratio: 840 / 540;
       object-fit: contain;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
     .controls {
-      position: fixed;
-      bottom: 18px;
-      left: 0;
-      right: 0;
-      padding: 0 20px;
+      width: min(92vw, 860px);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 20;
-      pointer-events: none;
+      gap: 12px;
     }
     .move-group {
       display: flex;
       gap: 12px;
-      pointer-events: auto;
     }
     button {
-      background: rgba(31, 41, 55, 0.85);
+      background: #1f2937;
       color: #fff;
-      border: 2px solid rgba(156, 163, 175, 0.5);
-      padding: 15px 22px;
+      border: 2px solid #4b5563;
+      padding: 13px 22px;
       font-family: inherit;
       font-size: 0.95rem;
       font-weight: bold;
-      border-radius: 12px;
+      border-radius: 10px;
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
@@ -86,10 +78,9 @@
     }
     button:disabled { opacity: 0.5; }
     #btnAction {
-      pointer-events: auto;
-      background: rgba(17, 24, 39, 0.75);
+      background: #161d29;
       color: #9ca3af;
-      min-width: 145px;
+      min-width: 150px;
     }
     #btnAction.ready {
       background: #f59e0b;
@@ -207,7 +198,7 @@
     <h1>COOLLABORAZINE // LOBBY</h1>
   </div>
 
-  <canvas id="gameCanvas" width="640" height="540"></canvas>
+  <canvas id="gameCanvas" width="840" height="540"></canvas>
 
   <div class="controls">
     <div class="move-group">
@@ -329,9 +320,9 @@
       }
     ];
 
-    // Ukuran karakter diperbesar menjadi 280px dengan pijakan kaki sejajar di lantai
+    // Karakter diperbesar ke 330px dan posisi Y disesuaikan agar sepatu tetap menapak lantai
     const player = {
-      x: 185, y: 342, size: 280, speed: 4.5,
+      x: 185, y: 308, size: 330, speed: 4.6,
       facingRight: true, currentFrame: 0, frameTimer: 0, frameInterval: 125,
       idleFrame: 0, idleTimer: 0, idleInterval: 420
     };
@@ -559,7 +550,7 @@
       }
 
       const halfSize = player.size / 2;
-      const edgeMargin = 75;
+      const edgeMargin = 85;
       if (player.x < edgeMargin) player.x = edgeMargin;
       if (player.x > WORLD_WIDTH - edgeMargin) player.x = WORLD_WIDTH - edgeMargin;
 
@@ -646,7 +637,7 @@
       if (readyToPlay) {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
         ctx.beginPath();
-        ctx.ellipse(player.x, player.y + halfSize - 22, 54, 13, 0, 0, Math.PI * 2);
+        ctx.ellipse(player.x, player.y + halfSize - 24, 62, 15, 0, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.save();
@@ -682,7 +673,7 @@
       }
 
       if (activeDialog) {
-        const boxW = canvas.width - 40, boxH = 145, boxX = 20, boxY = canvas.height - boxH - 85;
+        const boxW = canvas.width - 40, boxH = 145, boxX = 20, boxY = canvas.height - boxH - 20;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
         ctx.fillRect(boxX, boxY, boxW, boxH);
         ctx.strokeStyle = '#4ade80';
