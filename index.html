@@ -39,15 +39,15 @@
       border: 3px solid #374151;
       border-radius: 8px;
       image-rendering: pixelated;
-      width: min(92vw, 860px);
+      width: min(96vw, 1260px);
       height: auto;
-      max-height: 70dvh;
-      aspect-ratio: 840 / 540;
+      max-height: 74dvh;
+      aspect-ratio: 1260 / 540;
       object-fit: contain;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
     .controls {
-      width: min(92vw, 860px);
+      width: min(96vw, 1260px);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -198,7 +198,7 @@
     <h1>COOLLABORAZINE // LOBBY</h1>
   </div>
 
-  <canvas id="gameCanvas" width="840" height="540"></canvas>
+  <canvas id="gameCanvas" width="1260" height="540"></canvas>
 
   <div class="controls">
     <div class="move-group">
@@ -320,9 +320,9 @@
       }
     ];
 
-    // Karakter diperbesar ke 330px dan posisi Y disesuaikan agar sepatu tetap menapak lantai
+    // Posisi Y karakter diturunkan ke 334 agar sepatu menapak di tengah lantai
     const player = {
-      x: 185, y: 308, size: 330, speed: 4.6,
+      x: 185, y: 334, size: 330, speed: 4.8,
       facingRight: true, currentFrame: 0, frameTimer: 0, frameInterval: 125,
       idleFrame: 0, idleTimer: 0, idleInterval: 420
     };
@@ -501,206 +501,3 @@
       const today = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
       const footerY = stripCanvas.height - 36;
       stCtx.fillStyle = '#f9fafb';
-      stCtx.font = 'bold 13px Courier New';
-      stCtx.fillText(`VISITOR PASS • ${today}`, stripCanvas.width / 2, footerY);
-      stCtx.fillStyle = '#9ca3af';
-      stCtx.font = '11px Courier New';
-      stCtx.fillText('coollaborazine archive', stripCanvas.width / 2, footerY + 18);
-
-      const dataUrl = stripCanvas.toDataURL('image/png');
-      stripPreview.src = dataUrl;
-      btnDownloadStrip.href = dataUrl;
-
-      cameraStage.style.display = 'none';
-      resultStage.style.display = 'flex';
-      isSnapping = false;
-      btnStartSnap.disabled = false;
-      btnClosePb.disabled = false;
-    });
-
-    function wrapText(text, maxWidth) {
-      const words = text.split(' ');
-      const lines = [];
-      let currentLine = words[0];
-      for (let i = 1; i < words.length; i++) {
-        const word = words[i];
-        if (ctx.measureText(currentLine + ' ' + word).width < maxWidth) currentLine += ' ' + word;
-        else { lines.push(currentLine); currentLine = word; }
-      }
-      lines.push(currentLine);
-      return lines;
-    }
-
-    let lastTime = 0;
-
-    function gameLoop(timestamp) {
-      const deltaTime = timestamp - lastTime;
-      lastTime = timestamp;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.imageSmoothingEnabled = false;
-
-      const activeIdleSprites = idle2Loaded ? [idle1, idle2] : [idle1];
-      const readyToPlay = walkLoaded === frameFiles.length && idle1Loaded;
-
-      let isMoving = false;
-      if (!activeDialog && !isPhotoboxOpen && readyToPlay) {
-        if (keys.left) { player.x -= player.speed; player.facingRight = false; isMoving = true; }
-        if (keys.right) { player.x += player.speed; player.facingRight = true; isMoving = true; }
-      }
-
-      const halfSize = player.size / 2;
-      const edgeMargin = 85;
-      if (player.x < edgeMargin) player.x = edgeMargin;
-      if (player.x > WORLD_WIDTH - edgeMargin) player.x = WORLD_WIDTH - edgeMargin;
-
-      if (isMoving) {
-        player.idleFrame = 0;
-        player.idleTimer = 0;
-        player.frameTimer += deltaTime;
-        if (player.frameTimer >= player.frameInterval) {
-          player.currentFrame = (player.currentFrame + 1) % sprites.length;
-          player.frameTimer = 0;
-        }
-      } else {
-        player.currentFrame = 0;
-        player.frameTimer = 0;
-        if (activeIdleSprites.length > 1) {
-          player.idleTimer += deltaTime;
-          if (player.idleTimer >= player.idleInterval) {
-            player.idleFrame = (player.idleFrame + 1) % activeIdleSprites.length;
-            player.idleTimer = 0;
-          }
-        }
-      }
-
-      activeZone = null;
-      for (const z of zones) {
-        if (player.x >= z.x && player.x <= z.x + z.w) { activeZone = z; break; }
-      }
-
-      if (activeDialog) {
-        btnAction.textContent = 'TUTUP [X]';
-        btnAction.classList.add('ready');
-      } else if (activeZone && activeZone.interactive) {
-        btnAction.textContent = activeZone.action === 'photobox' ? '📸 PHOTOBOX' : 'CEK ' + activeZone.name;
-        btnAction.classList.add('ready');
-      } else {
-        btnAction.textContent = 'INTERAKSI';
-        btnAction.classList.remove('ready');
-      }
-
-      const targetCamX = player.x - canvas.width / 2;
-      const clampedTarget = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, targetCamX));
-      cameraX += (clampedTarget - cameraX) * 0.14;
-
-      ctx.save();
-      ctx.translate(-Math.round(cameraX), 0);
-
-      if (bgLoaded) {
-        ctx.drawImage(lobbyBg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-      } else {
-        ctx.fillStyle = '#1e2430';
-        ctx.fillRect(0, 0, WORLD_WIDTH, WALL_HEIGHT);
-        ctx.fillStyle = '#2d3545';
-        ctx.fillRect(0, WALL_HEIGHT, WORLD_WIDTH, FLOOR_HEIGHT);
-      }
-
-      zones.forEach((z) => {
-        const isCurrent = activeZone && activeZone.id === z.id;
-        const boxY = 120;
-        const boxH = WALL_HEIGHT - boxY;
-
-        ctx.save();
-        ctx.setLineDash([8, 6]);
-        ctx.strokeStyle = isCurrent ? z.color : 'rgba(255, 255, 255, 0.22)';
-        ctx.lineWidth = isCurrent ? 3 : 1.5;
-        ctx.strokeRect(z.x, boxY, z.w, boxH);
-        ctx.restore();
-
-        ctx.fillStyle = isCurrent ? z.color : 'rgba(15, 23, 42, 0.72)';
-        ctx.fillRect(z.x + 18, boxY - 30, z.w - 36, 24);
-
-        ctx.fillStyle = isCurrent ? '#111827' : '#e5e7eb';
-        ctx.font = 'bold 12px Courier New';
-        ctx.textAlign = 'center';
-        ctx.fillText(z.name, z.x + z.w / 2, boxY - 14);
-
-        if (z.interactive) {
-          const bounce = Math.sin(timestamp / 220) * 4;
-          ctx.fillStyle = isCurrent ? '#fbbf24' : 'rgba(255, 255, 255, 0.55)';
-          ctx.font = 'bold 16px Courier New';
-          ctx.fillText(z.action === 'photobox' ? '[CAM]' : '[!]', z.x + z.w / 2, boxY + 34 + bounce);
-        }
-      });
-
-      if (readyToPlay) {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
-        ctx.beginPath();
-        ctx.ellipse(player.x, player.y + halfSize - 24, 62, 15, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(player.x, player.y);
-        if (player.facingRight) ctx.scale(-1, 1);
-        const activeImg = isMoving ? sprites[player.currentFrame] : activeIdleSprites[player.idleFrame % activeIdleSprites.length];
-        ctx.drawImage(activeImg, -halfSize, -halfSize, player.size, player.size);
-        ctx.restore();
-      }
-
-      ctx.restore();
-
-      const progressW = 120, progressX = canvas.width - progressW - 14, progressY = 14;
-      ctx.fillStyle = 'rgba(17, 24, 39, 0.75)';
-      ctx.fillRect(progressX, progressY, progressW, 14);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(progressX, progressY, progressW, 14);
-
-      const dotX = progressX + (player.x / WORLD_WIDTH) * (progressW - 10) + 5;
-      ctx.fillStyle = '#4ade80';
-      ctx.beginPath();
-      ctx.arc(dotX, progressY + 7, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (bgFailed || charError) {
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-        ctx.fillRect(14, 14, 360, 28);
-        ctx.fillStyle = '#f87171';
-        ctx.font = 'bold 12px Courier New';
-        ctx.textAlign = 'left';
-        ctx.fillText(charError || 'lobby_bg belum ditemukan di repo', 24, 32);
-      }
-
-      if (activeDialog) {
-        const boxW = canvas.width - 40, boxH = 145, boxX = 20, boxY = canvas.height - boxH - 20;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
-        ctx.fillRect(boxX, boxY, boxW, boxH);
-        ctx.strokeStyle = '#4ade80';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-        ctx.fillStyle = '#4ade80';
-        ctx.font = 'bold 15px Courier New';
-        ctx.textAlign = 'left';
-        ctx.fillText(activeDialog.title, boxX + 18, boxY + 30);
-
-        ctx.fillStyle = '#f3f4f6';
-        ctx.font = '14px Courier New';
-        wrapText(activeDialog.text, boxW - 36).forEach((line, idx) => {
-          ctx.fillText(line, boxX + 18, boxY + 58 + idx * 22);
-        });
-
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = 'bold 12px Courier New';
-        ctx.textAlign = 'right';
-        ctx.fillText('Tekan TUTUP [X] ▼', boxX + boxW - 18, boxY + boxH - 14);
-      }
-
-      requestAnimationFrame(gameLoop);
-    }
-
-    requestAnimationFrame(gameLoop);
-  </script>
-</body>
-</html>
