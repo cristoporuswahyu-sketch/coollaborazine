@@ -177,10 +177,10 @@
     <div class="top-bar">
       <h1>COOLLABORAZINE // LOBBY</h1>
     </div>
-    <button id="btnBgm" type="button">🔇 BGM: OFF</button>
+    <button id="btnBgm" type="button" class="on">🔊 BGM: ON</button>
   </div>
 
-  <audio id="bgmAudio" src="lobby_bgm.mp3" loop preload="auto"></audio>
+  <audio id="bgmAudio" src="lobby_bgm.mp3" autoplay loop preload="auto"></audio>
 
   <canvas id="gameCanvas" width="1260" height="540"></canvas>
 
@@ -228,12 +228,11 @@
     // ================= PENGATURAN MUSIK LATAR (BGM) =================
     const bgmAudio = document.getElementById('bgmAudio');
     const btnBgm = document.getElementById('btnBgm');
-    bgmAudio.volume = 0.55;
-    let bgmPlaying = false;
-    let userMuted = false;
+    bgmAudio.volume = 0.28; // Volume lembut 28% (kisaran 20-35%)
+    let bgmEnabled = true;
 
     function updateBgmUI() {
-      if (bgmPlaying) {
+      if (bgmEnabled) {
         btnBgm.textContent = '🔊 BGM: ON';
         btnBgm.classList.add('on');
       } else {
@@ -242,35 +241,32 @@
       }
     }
 
-    function setBgm(shouldPlay) {
-      if (shouldPlay) {
-        bgmAudio.play().then(() => {
-          bgmPlaying = true;
-          updateBgmUI();
-        }).catch(() => {
-          bgmPlaying = false;
-          updateBgmUI();
-        });
-      } else {
-        bgmAudio.pause();
-        bgmPlaying = false;
-        updateBgmUI();
+    function tryPlayBgm() {
+      if (!bgmEnabled) return;
+      if (bgmAudio.paused) {
+        bgmAudio.play().catch(() => {});
       }
     }
 
-    function autoStartBgm() {
-      if (!bgmPlaying && !userMuted) {
-        setBgm(true);
-      }
-    }
+    updateBgmUI();
+    tryPlayBgm();
+
+    ['touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
+      document.addEventListener(evt, (e) => {
+        if (e.target === btnBgm) return;
+        if (bgmEnabled && bgmAudio.paused) {
+          tryPlayBgm();
+        }
+      }, { passive: true });
+    });
 
     btnBgm.onclick = () => {
-      if (bgmPlaying) {
-        userMuted = true;
-        setBgm(false);
+      bgmEnabled = !bgmEnabled;
+      updateBgmUI();
+      if (bgmEnabled) {
+        bgmAudio.play().catch(() => {});
       } else {
-        userMuted = false;
-        setBgm(true);
+        bgmAudio.pause();
       }
     };
     // =================================================================
@@ -350,7 +346,7 @@
     const keys = { left: false, right: false };
 
     function interact() {
-      autoStartBgm();
+      tryPlayBgm();
       if (isEntering || pbOpen) return;
       if (dialog) { dialog = null; return; }
       if (activeZone && activeZone.interactive) {
@@ -360,7 +356,7 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      autoStartBgm();
+      tryPlayBgm();
       if (isEntering) return;
       if (pbOpen) { if (e.key === 'Escape') closePhotobox(); return; }
       const k = e.key.toLowerCase();
@@ -377,14 +373,14 @@
 
     const btnLeft = document.getElementById('btnLeft');
     const btnRight = document.getElementById('btnRight');
-    btnLeft.onmousedown = () => { autoStartBgm(); if (!isEntering) keys.left = true; };
+    btnLeft.onmousedown = () => { tryPlayBgm(); if (!isEntering) keys.left = true; };
     btnLeft.onmouseup = btnLeft.onmouseleave = () => keys.left = false;
-    btnLeft.ontouchstart = (e) => { e.preventDefault(); autoStartBgm(); if (!isEntering) keys.left = true; };
+    btnLeft.ontouchstart = (e) => { e.preventDefault(); tryPlayBgm(); if (!isEntering) keys.left = true; };
     btnLeft.ontouchend = btnLeft.ontouchcancel = () => keys.left = false;
 
-    btnRight.onmousedown = () => { autoStartBgm(); if (!isEntering) keys.right = true; };
+    btnRight.onmousedown = () => { tryPlayBgm(); if (!isEntering) keys.right = true; };
     btnRight.onmouseup = btnRight.onmouseleave = () => keys.right = false;
-    btnRight.ontouchstart = (e) => { e.preventDefault(); autoStartBgm(); if (!isEntering) keys.right = true; };
+    btnRight.ontouchstart = (e) => { e.preventDefault(); tryPlayBgm(); if (!isEntering) keys.right = true; };
     btnRight.ontouchend = btnRight.ontouchcancel = () => keys.right = false;
     btnAction.onclick = (e) => { e.preventDefault(); interact(); };
 
