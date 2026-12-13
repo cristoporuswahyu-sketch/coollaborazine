@@ -20,18 +20,40 @@
       touch-action: manipulation;
       padding: 10px;
     }
+    .header-row {
+      width: 96vw;
+      max-width: 1260px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
     .top-bar {
       background: rgba(15, 23, 42, 0.85);
       border: 2px solid #374151;
       border-radius: 999px;
       padding: 5px 18px;
-      margin-bottom: 10px;
     }
     .top-bar h1 {
       font-size: 0.85rem;
       letter-spacing: 1.5px;
       color: #4ade80;
       white-space: nowrap;
+    }
+    #btnBgm {
+      background: rgba(15, 23, 42, 0.85);
+      color: #9ca3af;
+      border: 2px solid #374151;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+    #btnBgm.on {
+      border-color: #4ade80;
+      color: #4ade80;
     }
     canvas#gameCanvas {
       background: #1e2430;
@@ -151,9 +173,14 @@
 </head>
 <body>
 
-  <div class="top-bar">
-    <h1>COOLLABORAZINE // LOBBY</h1>
+  <div class="header-row">
+    <div class="top-bar">
+      <h1>COOLLABORAZINE // LOBBY</h1>
+    </div>
+    <button id="btnBgm" type="button">🔇 BGM: OFF</button>
   </div>
+
+  <audio id="bgmAudio" src="lobby_bgm.mp3" loop preload="auto"></audio>
 
   <canvas id="gameCanvas" width="1260" height="540"></canvas>
 
@@ -197,6 +224,56 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const btnAction = document.getElementById('btnAction');
+
+    // ================= PENGATURAN MUSIK LATAR (BGM) =================
+    const bgmAudio = document.getElementById('bgmAudio');
+    const btnBgm = document.getElementById('btnBgm');
+    bgmAudio.volume = 0.55;
+    let bgmPlaying = false;
+    let userMuted = false;
+
+    function updateBgmUI() {
+      if (bgmPlaying) {
+        btnBgm.textContent = '🔊 BGM: ON';
+        btnBgm.classList.add('on');
+      } else {
+        btnBgm.textContent = '🔇 BGM: OFF';
+        btnBgm.classList.remove('on');
+      }
+    }
+
+    function setBgm(shouldPlay) {
+      if (shouldPlay) {
+        bgmAudio.play().then(() => {
+          bgmPlaying = true;
+          updateBgmUI();
+        }).catch(() => {
+          bgmPlaying = false;
+          updateBgmUI();
+        });
+      } else {
+        bgmAudio.pause();
+        bgmPlaying = false;
+        updateBgmUI();
+      }
+    }
+
+    function autoStartBgm() {
+      if (!bgmPlaying && !userMuted) {
+        setBgm(true);
+      }
+    }
+
+    btnBgm.onclick = () => {
+      if (bgmPlaying) {
+        userMuted = true;
+        setBgm(false);
+      } else {
+        userMuted = false;
+        setBgm(true);
+      }
+    };
+    // =================================================================
 
     const WORLD_WIDTH = 2100;
     const WORLD_HEIGHT = 540;
@@ -273,6 +350,7 @@
     const keys = { left: false, right: false };
 
     function interact() {
+      autoStartBgm();
       if (isEntering || pbOpen) return;
       if (dialog) { dialog = null; return; }
       if (activeZone && activeZone.interactive) {
@@ -282,6 +360,7 @@
     }
 
     window.addEventListener('keydown', (e) => {
+      autoStartBgm();
       if (isEntering) return;
       if (pbOpen) { if (e.key === 'Escape') closePhotobox(); return; }
       const k = e.key.toLowerCase();
@@ -298,14 +377,14 @@
 
     const btnLeft = document.getElementById('btnLeft');
     const btnRight = document.getElementById('btnRight');
-    btnLeft.onmousedown = () => { if (!isEntering) keys.left = true; };
+    btnLeft.onmousedown = () => { autoStartBgm(); if (!isEntering) keys.left = true; };
     btnLeft.onmouseup = btnLeft.onmouseleave = () => keys.left = false;
-    btnLeft.ontouchstart = (e) => { e.preventDefault(); if (!isEntering) keys.left = true; };
+    btnLeft.ontouchstart = (e) => { e.preventDefault(); autoStartBgm(); if (!isEntering) keys.left = true; };
     btnLeft.ontouchend = btnLeft.ontouchcancel = () => keys.left = false;
 
-    btnRight.onmousedown = () => { if (!isEntering) keys.right = true; };
+    btnRight.onmousedown = () => { autoStartBgm(); if (!isEntering) keys.right = true; };
     btnRight.onmouseup = btnRight.onmouseleave = () => keys.right = false;
-    btnRight.ontouchstart = (e) => { e.preventDefault(); if (!isEntering) keys.right = true; };
+    btnRight.ontouchstart = (e) => { e.preventDefault(); autoStartBgm(); if (!isEntering) keys.right = true; };
     btnRight.ontouchend = btnRight.ontouchcancel = () => keys.right = false;
     btnAction.onclick = (e) => { e.preventDefault(); interact(); };
 
