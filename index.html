@@ -26,7 +26,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 10px;
       flex-wrap: wrap;
     }
@@ -34,10 +34,10 @@
       background: rgba(15, 23, 42, 0.85);
       border: 2px solid #374151;
       border-radius: 999px;
-      padding: 5px 18px;
+      padding: 5px 16px;
     }
     .top-bar h1 {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       letter-spacing: 1.5px;
       color: #4ade80;
       white-space: nowrap;
@@ -48,7 +48,7 @@
       border: 2px solid #374151;
       border-radius: 999px;
       padding: 5px 14px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       letter-spacing: 1px;
     }
     #btnBgm.on {
@@ -73,15 +73,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
-    .move-group { display: flex; gap: 12px; }
+    .move-group { display: flex; gap: 10px; }
     button {
       background: #1f2937;
       color: #fff;
       border: 2px solid #4b5563;
-      padding: 13px 22px;
+      padding: 13px 20px;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: bold;
       border-radius: 10px;
       cursor: pointer;
@@ -91,8 +92,17 @@
     }
     button:active { background: #4ade80; color: #111827; border-color: #4ade80; }
     button:disabled { opacity: 0.5; }
-    #btnAction { background: #161d29; color: #9ca3af; min-width: 150px; }
+    #btnAction { background: #161d29; color: #9ca3af; min-width: 145px; }
     #btnAction.ready { background: #f59e0b; border-color: #fde68a; color: #111827; }
+
+    @media (max-width: 649px) {
+      .top-bar h1 { font-size: 0.75rem; letter-spacing: 1px; }
+      #btnBgm { font-size: 0.72rem; padding: 5px 11px; }
+      .move-group { gap: 8px; }
+      button { padding: 12px 14px; font-size: 0.84rem; }
+      #btnAction { min-width: 122px; }
+    }
+
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -173,7 +183,7 @@
 </head>
 <body>
 
-  <div class="header-row">
+  <div id="headerRow" class="header-row">
     <div class="top-bar">
       <h1>COOLLABORAZINE // LOBBY</h1>
     </div>
@@ -184,7 +194,7 @@
 
   <canvas id="gameCanvas" width="1260" height="540"></canvas>
 
-  <div class="controls">
+  <div id="controlsRow" class="controls">
     <div class="move-group">
       <button id="btnLeft">◀ KIRI</button>
       <button id="btnRight">KANAN ▶</button>
@@ -224,11 +234,35 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const btnAction = document.getElementById('btnAction');
+    const headerRow = document.getElementById('headerRow');
+    const controlsRow = document.getElementById('controlsRow');
+
+    // ================= PENGATURAN VIEWPORT PER PERANGKAT =================
+    function updateViewport() {
+      const screenW = window.innerWidth;
+      let targetW = 1260; // Desktop / Laptop (> 1024px)
+
+      if (screenW < 650) {
+        targetW = 480;    // HP / Smartphone
+      } else if (screenW <= 1024) {
+        targetW = 860;    // Tablet / iPad
+      }
+
+      if (canvas.width !== targetW) {
+        canvas.width = targetW;
+      }
+      headerRow.style.maxWidth = targetW + 'px';
+      controlsRow.style.maxWidth = targetW + 'px';
+    }
+
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+    // =====================================================================
 
     // ================= PENGATURAN MUSIK LATAR (BGM) =================
     const bgmAudio = document.getElementById('bgmAudio');
     const btnBgm = document.getElementById('btnBgm');
-    bgmAudio.volume = 0.28; // Volume lembut 28% (kisaran 20-35%)
+    bgmAudio.volume = 0.28; // Volume lembut 28%
     let bgmEnabled = true;
 
     function updateBgmUI() {
@@ -556,7 +590,8 @@
         btnAction.classList.remove('ready');
       }
 
-      const target = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, player.x - canvas.width / 2));
+      const maxCam = Math.max(0, WORLD_WIDTH - canvas.width);
+      const target = Math.max(0, Math.min(maxCam, player.x - canvas.width / 2));
       camX += (target - camX) * 0.14;
 
       ctx.save();
@@ -625,15 +660,19 @@
       }
 
       if (dialog) {
-        const bw = canvas.width - 40, by = canvas.height - 165;
-        ctx.fillStyle = 'rgba(15,23,42,0.96)'; ctx.fillRect(20, by, bw, 145);
-        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.strokeRect(20, by, bw, 145);
+        const bw = canvas.width - 36;
+        const lines = wrap(dialog.text, bw - 36);
+        const bh = Math.max(135, 82 + lines.length * 22);
+        const by = canvas.height - bh - 18;
+
+        ctx.fillStyle = 'rgba(15,23,42,0.96)'; ctx.fillRect(18, by, bw, bh);
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.strokeRect(18, by, bw, bh);
         ctx.fillStyle = '#4ade80'; ctx.font = 'bold 15px Courier New'; ctx.textAlign = 'left';
-        ctx.fillText(dialog.title, 38, by + 30);
+        ctx.fillText(dialog.title, 36, by + 30);
         ctx.fillStyle = '#f3f4f6'; ctx.font = '14px Courier New';
-        wrap(dialog.text, bw - 36).forEach((l, i) => ctx.fillText(l, 38, by + 58 + i * 22));
+        lines.forEach((l, i) => ctx.fillText(l, 36, by + 58 + i * 22));
         ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'right';
-        ctx.fillText('Tekan TUTUP [X] ▼', 20 + bw - 18, by + 131);
+        ctx.fillText('Tekan TUTUP [X] ▼', 18 + bw - 18, by + bh - 14);
       }
 
       requestAnimationFrame(loop);
