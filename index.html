@@ -264,11 +264,77 @@
     window.addEventListener('resize', updateViewport);
     // =====================================================================
 
-    // ================= PENGATURAN MUSIK LATAR (BGM) =================
+    // ================= PENGATURAN MUSIK LATAR (BGM) & SFX LANGKAH =================
     const bgmAudio = document.getElementById('bgmAudio');
     const btnBgm = document.getElementById('btnBgm');
     bgmAudio.volume = 0.28; // Volume lembut 28%
     let bgmEnabled = true;
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let sfxCtx = null;
+    let noiseBuffer = null;
+
+    function ensureSfxCtx() {
+      if (!AudioCtx) return null;
+      if (!sfxCtx) {
+        sfxCtx = new AudioCtx();
+        const len = Math.floor(sfxCtx.sampleRate * 0.05);
+        noiseBuffer = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        }
+      }
+      if (sfxCtx.state === 'suspended') {
+        sfxCtx.resume().catch(() => {});
+      }
+      return sfxCtx;
+    }
+
+    function playStepSfx(isSecondFoot) {
+      try {
+        const ac = ensureSfxCtx();
+        if (!ac || ac.state !== 'running') return;
+        const now = ac.currentTime;
+
+        // 1. Ketukan rendah lembut (sol sepatu menyentuh lantai)
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        const pitchShift = isSecondFoot ? 1.08 : 1.0;
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(125 * pitchShift, now);
+        osc.frequency.exponentialRampToValueAtTime(52 * pitchShift, now + 0.045);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.065, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+
+        // 2. Tekstur gesekan halus (difilter agar tidak tajam)
+        if (noiseBuffer) {
+          const noise = ac.createBufferSource();
+          const filter = ac.createBiquadFilter();
+          const nGain = ac.createGain();
+
+          noise.buffer = noiseBuffer;
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(520, now);
+
+          nGain.gain.setValueAtTime(0.025, now);
+          nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(ac.destination);
+          noise.start(now);
+        }
+      } catch (e) {}
+    }
 
     function updateBgmUI() {
       if (bgmEnabled) {
@@ -280,7 +346,8 @@
       }
     }
 
-    function tryPlayBgm() {
+    function tryPlayAudio() {
+      ensureSfxCtx();
       if (!bgmEnabled) return;
       if (bgmAudio.paused) {
         bgmAudio.play().catch(() => {});
@@ -288,18 +355,20 @@
     }
 
     updateBgmUI();
-    tryPlayBgm();
+    tryPlayAudio();
 
     ['touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
       document.addEventListener(evt, (e) => {
+        ensureSfxCtx();
         if (e.target === btnBgm) return;
         if (bgmEnabled && bgmAudio.paused) {
-          tryPlayBgm();
+          tryPlayAudio();
         }
       }, { passive: true });
     });
 
     btnBgm.onclick = () => {
+      ensureSfxCtx();
       bgmEnabled = !bgmEnabled;
       updateBgmUI();
       if (bgmEnabled) {
@@ -308,7 +377,7 @@
         bgmAudio.pause();
       }
     };
-    // =================================================================
+    // ==============================================================================
 
     const WORLD_WIDTH = 2100;
     const WORLD_HEIGHT = 540;
@@ -384,7 +453,7 @@
     const keys = { left: false, right: false };
 
     function interact() {
-      tryPlayBgm();
+      tryPlayAudio();
       if (isEntering || pbOpen) return;
       if (dialog) { dialog = null; return; }
       if (activeZone && activeZone.interactive) {
@@ -394,7 +463,7 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      tryPlayBgm();
+      tryPlayAudio();
       if (isEntering) return;
       if (pbOpen) { if (e.key === 'Escape') closePhotobox(); return; }
       const k = e.key.toLowerCase();
@@ -411,14 +480,14 @@
 
     const btnLeft = document.getElementById('btnLeft');
     const btnRight = document.getElementById('btnRight');
-    btnLeft.onmousedown = () => { tryPlayBgm(); if (!isEntering) keys.left = true; };
+    btnLeft.onmousedown = () => { tryPlayAudio(); if (!isEntering) keys.left = true; };
     btnLeft.onmouseup = btnLeft.onmouseleave = () => keys.left = false;
-    btnLeft.ontouchstart = (e) => { e.preventDefault(); tryPlayBgm(); if (!isEntering) keys.left = true; };
+    btnLeft.ontouchstart = (e) => { e.preventDefault(); tryPlayAudio(); if (!isEntering) keys.left = true; };
     btnLeft.ontouchend = btnLeft.ontouchcancel = () => keys.left = false;
 
-    btnRight.onmousedown = () => { tryPlayBgm(); if (!isEntering) keys.right = true; };
+    btnRight.onmousedown = () => { tryPlayAudio(); if (!isEntering) keys.right = true; };
     btnRight.onmouseup = btnRight.onmouseleave = () => keys.right = false;
-    btnRight.ontouchstart = (e) => { e.preventDefault(); tryPlayBgm(); if (!isEntering) keys.right = true; };
+    btnRight.ontouchstart = (e) => { e.preventDefault(); tryPlayAudio(); if (!isEntering) keys.right = true; };
     btnRight.ontouchend = btnRight.ontouchcancel = () => keys.right = false;
     btnAction.onclick = (e) => { e.preventDefault(); interact(); };
 
@@ -551,6 +620,9 @@
         if (player.frontTimer >= player.frontInterval) {
           player.frontFrame = (player.frontFrame + 1) % 4;
           player.frontTimer = 0;
+          if (player.frontFrame === 1 || player.frontFrame === 3) {
+            playStepSfx(player.frontFrame === 3);
+          }
         }
         player.y += player.enterSpeed * (dt / 1000);
         if (player.y >= player.targetY) {
@@ -570,7 +642,13 @@
       if (!isEntering) {
         if (moving) {
           player.idleFrame = 0; player.idleTimer = 0; player.timer += dt;
-          if (player.timer >= player.interval) { player.frame = (player.frame + 1) % 4; player.timer = 0; }
+          if (player.timer >= player.interval) {
+            player.frame = (player.frame + 1) % 4;
+            player.timer = 0;
+            if (player.frame === 1 || player.frame === 3) {
+              playStepSfx(player.frame === 3);
+            }
+          }
         } else {
           player.frame = 0; player.timer = 0;
           if (idles.length > 1) {
