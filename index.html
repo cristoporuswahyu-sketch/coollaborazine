@@ -238,12 +238,12 @@
     const controlsRow = document.getElementById('controlsRow');
 
     // ================= VIEWPORT & KECEPATAN PER PERANGKAT =================
-    let walkSpeedPerSec = 440;
+    let walkSpeedPerSec = 400;
 
     function updateViewport() {
       const screenW = window.innerWidth;
       let targetW = 1260;       // Desktop / Laptop (> 1024px)
-      walkSpeedPerSec = 440;    // Kecepatan desktop 440 px/detik
+      walkSpeedPerSec = 400;    // Kecepatan desktop 400 px/detik
 
       if (screenW < 650) {
         targetW = 480;          // HP / Smartphone
