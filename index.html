@@ -264,7 +264,7 @@
     window.addEventListener('resize', updateViewport);
     // =====================================================================
 
-    // ================= PENGATURAN MUSIK LATAR (BGM) & SFX LANGKAH =================
+    // ================= PENGATURAN MUSIK LATAR (BGM) & SFX =================
     const bgmAudio = document.getElementById('bgmAudio');
     const btnBgm = document.getElementById('btnBgm');
     bgmAudio.volume = 0.28; // Volume lembut 28%
@@ -297,7 +297,6 @@
         if (!ac || ac.state !== 'running') return;
         const now = ac.currentTime;
 
-        // 1. Ketukan rendah lembut (sol sepatu menyentuh lantai)
         const osc = ac.createOscillator();
         const gain = ac.createGain();
         const pitchShift = isSecondFoot ? 1.08 : 1.0;
@@ -315,7 +314,6 @@
         osc.start(now);
         osc.stop(now + 0.055);
 
-        // 2. Tekstur gesekan halus (difilter agar tidak tajam)
         if (noiseBuffer) {
           const noise = ac.createBufferSource();
           const filter = ac.createBiquadFilter();
@@ -333,6 +331,29 @@
           nGain.connect(ac.destination);
           noise.start(now);
         }
+      } catch (e) {}
+    }
+
+    function playDoorSfx(isClosing) {
+      try {
+        const ac = ensureSfxCtx();
+        if (!ac || ac.state !== 'running') return;
+        const now = ac.currentTime;
+
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isClosing ? 160 : 110, now);
+        osc.frequency.exponentialRampToValueAtTime(isClosing ? 75 : 185, now + 0.14);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.055, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
       } catch (e) {}
     }
 
@@ -377,7 +398,7 @@
         bgmAudio.pause();
       }
     };
-    // ==============================================================================
+    // =====================================================================
 
     const WORLD_WIDTH = 2100;
     const WORLD_HEIGHT = 540;
@@ -403,9 +424,20 @@
       () => { bgErr = true; }
     );
 
+    const doorFiles = ['door1', 'door2', 'door3', 'door4'];
+    const doorSprites = [];
+    let doorOk = 0, errMsg = '';
+    doorFiles.forEach((f, idx) => {
+      doorSprites[idx] = loadImg(
+        [f + '.png', f + '.PNG', f + '.png.PNG'],
+        () => { doorOk++; },
+        () => { errMsg = f + ' error'; }
+      );
+    });
+
     const walkFiles = ['IMG_2705.PNG', 'IMG_2706.PNG', 'IMG_2707.PNG', 'IMG_2708.PNG'];
     const walkSprites = [];
-    let walkOk = 0, errMsg = '';
+    let walkOk = 0;
     walkFiles.forEach((f, idx) => {
       walkSprites[idx] = loadImg([f, f.toLowerCase()], () => { walkOk++; }, () => { errMsg = f + ' error'; });
     });
@@ -430,11 +462,22 @@
       { id: 'library', name: 'LIBRARY', x: 1700, w: 300, color: '#fca5a5', interactive: true, title: 'LIBRARY ENTRANCE', text: 'Pintu utama menuju ruang koleksi zine COOLLABORAZINE.' }
     ];
 
+    const entranceDoor = {
+      x: 185,
+      y: 20,
+      size: 410,
+      frame: 0,
+      timer: 0,
+      openInterval: 135,
+      closeInterval: 125
+    };
+
     const player = {
       x: 185,
-      y: 294,
+      startY: 278,
+      y: 278,
       targetY: 370,
-      enterSpeed: 54,
+      enterSpeed: 64,
       size: 330,
       facingRight: true,
       frame: 0,
@@ -442,19 +485,22 @@
       interval: 115,
       frontFrame: 0,
       frontTimer: 0,
-      frontInterval: 200,
+      frontInterval: 190,
       idleFrame: 0,
       idleTimer: 0,
       idleInterval: 420
     };
 
-    let isEntering = true;
+    // Urutan cutscene masuk: 'wait_open' -> 'opening' -> 'walking_out' -> 'closing' -> 'done'
+    let entrancePhase = 'wait_open';
+    let phaseTimer = 0;
+
     let camX = 0, activeZone = null, dialog = null, pbOpen = false;
     const keys = { left: false, right: false };
 
     function interact() {
       tryPlayAudio();
-      if (isEntering || pbOpen) return;
+      if (entrancePhase !== 'done' || pbOpen) return;
       if (dialog) { dialog = null; return; }
       if (activeZone && activeZone.interactive) {
         if (activeZone.action === 'photobox') openPhotobox();
@@ -464,7 +510,7 @@
 
     window.addEventListener('keydown', (e) => {
       tryPlayAudio();
-      if (isEntering) return;
+      if (entrancePhase !== 'done') return;
       if (pbOpen) { if (e.key === 'Escape') closePhotobox(); return; }
       const k = e.key.toLowerCase();
       if (e.key === 'ArrowLeft' || k === 'a') keys.left = true;
@@ -480,14 +526,14 @@
 
     const btnLeft = document.getElementById('btnLeft');
     const btnRight = document.getElementById('btnRight');
-    btnLeft.onmousedown = () => { tryPlayAudio(); if (!isEntering) keys.left = true; };
+    btnLeft.onmousedown = () => { tryPlayAudio(); if (entrancePhase === 'done') keys.left = true; };
     btnLeft.onmouseup = btnLeft.onmouseleave = () => keys.left = false;
-    btnLeft.ontouchstart = (e) => { e.preventDefault(); tryPlayAudio(); if (!isEntering) keys.left = true; };
+    btnLeft.ontouchstart = (e) => { e.preventDefault(); tryPlayAudio(); if (entrancePhase === 'done') keys.left = true; };
     btnLeft.ontouchend = btnLeft.ontouchcancel = () => keys.left = false;
 
-    btnRight.onmousedown = () => { tryPlayAudio(); if (!isEntering) keys.right = true; };
+    btnRight.onmousedown = () => { tryPlayAudio(); if (entrancePhase === 'done') keys.right = true; };
     btnRight.onmouseup = btnRight.onmouseleave = () => keys.right = false;
-    btnRight.ontouchstart = (e) => { e.preventDefault(); tryPlayAudio(); if (!isEntering) keys.right = true; };
+    btnRight.ontouchstart = (e) => { e.preventDefault(); tryPlayAudio(); if (entrancePhase === 'done') keys.right = true; };
     btnRight.ontouchend = btnRight.ontouchcancel = () => keys.right = false;
     btnAction.onclick = (e) => { e.preventDefault(); interact(); };
 
@@ -612,34 +658,68 @@
       ctx.imageSmoothingEnabled = false;
 
       const idles = idle2Ok ? [idle1, idle2] : [idle1];
-      const ready = walkOk === 4 && idle1Ok && frontOk === 4;
+      const charReady = walkOk === 4 && idle1Ok && frontOk === 4;
+      const doorsReady = doorOk === 4;
       let moving = false;
 
-      if (ready && isEntering) {
-        player.frontTimer += dt;
-        if (player.frontTimer >= player.frontInterval) {
-          player.frontFrame = (player.frontFrame + 1) % 4;
-          player.frontTimer = 0;
-          if (player.frontFrame === 1 || player.frontFrame === 3) {
-            playStepSfx(player.frontFrame === 3);
+      if (charReady) {
+        if (entrancePhase === 'wait_open') {
+          entranceDoor.frame = 0;
+          phaseTimer += dt;
+          if (phaseTimer >= 350) {
+            phaseTimer = 0;
+            entrancePhase = doorsReady ? 'opening' : 'walking_out';
+            if (doorsReady) playDoorSfx(false);
           }
+        } else if (entrancePhase === 'opening') {
+          entranceDoor.timer += dt;
+          if (entranceDoor.timer >= entranceDoor.openInterval) {
+            entranceDoor.timer = 0;
+            if (entranceDoor.frame < 3) {
+              entranceDoor.frame++;
+            } else {
+              entrancePhase = 'walking_out';
+            }
+          }
+        } else if (entrancePhase === 'walking_out') {
+          entranceDoor.frame = 3;
+          player.frontTimer += dt;
+          if (player.frontTimer >= player.frontInterval) {
+            player.frontFrame = (player.frontFrame + 1) % 4;
+            player.frontTimer = 0;
+            if (player.frontFrame === 1 || player.frontFrame === 3) {
+              playStepSfx(player.frontFrame === 3);
+            }
+          }
+          player.y += player.enterSpeed * (dt / 1000);
+          if (player.y >= player.targetY) {
+            player.y = player.targetY;
+            entrancePhase = doorsReady ? 'closing' : 'done';
+            entranceDoor.timer = 0;
+            if (doorsReady) playDoorSfx(true);
+          }
+        } else if (entrancePhase === 'closing') {
+          entranceDoor.timer += dt;
+          if (entranceDoor.timer >= entranceDoor.closeInterval) {
+            entranceDoor.timer = 0;
+            if (entranceDoor.frame > 0) {
+              entranceDoor.frame--;
+            } else {
+              entrancePhase = 'done';
+              player.facingRight = true;
+            }
+          }
+        } else if (!dialog && !pbOpen) {
+          const moveStep = walkSpeedPerSec * (dt / 1000);
+          if (keys.left) { player.x -= moveStep; player.facingRight = false; moving = true; }
+          if (keys.right) { player.x += moveStep; player.facingRight = true; moving = true; }
         }
-        player.y += player.enterSpeed * (dt / 1000);
-        if (player.y >= player.targetY) {
-          player.y = player.targetY;
-          isEntering = false;
-          player.facingRight = true;
-        }
-      } else if (!dialog && !pbOpen && ready) {
-        const moveStep = walkSpeedPerSec * (dt / 1000);
-        if (keys.left) { player.x -= moveStep; player.facingRight = false; moving = true; }
-        if (keys.right) { player.x += moveStep; player.facingRight = true; moving = true; }
       }
 
       if (player.x < 85) player.x = 85;
       if (player.x > WORLD_WIDTH - 85) player.x = WORLD_WIDTH - 85;
 
-      if (!isEntering) {
+      if (entrancePhase === 'closing' || entrancePhase === 'done') {
         if (moving) {
           player.idleFrame = 0; player.idleTimer = 0; player.timer += dt;
           if (player.timer >= player.interval) {
@@ -659,7 +739,7 @@
       }
 
       activeZone = zones.find(z => player.x >= z.x && player.x <= z.x + z.w) || null;
-      if (isEntering) {
+      if (entrancePhase !== 'done') {
         btnAction.textContent = 'MASUK...';
         btnAction.classList.remove('ready');
       } else if (dialog) {
@@ -688,6 +768,7 @@
       }
 
       zones.forEach((z) => {
+        if (z.id === 'entrance' && doorsReady) return;
         const cur = activeZone && activeZone.id === z.id;
         ctx.save();
         ctx.setLineDash([8, 6]);
@@ -710,23 +791,45 @@
         }
       });
 
-      if (ready) {
-        const half = player.size / 2;
+      // Gambar pintu Entrance di atas dinding sebelum karakter
+      if (doorsReady) {
+        const dImg = doorSprites[entranceDoor.frame];
+        ctx.drawImage(
+          dImg,
+          entranceDoor.x - entranceDoor.size / 2,
+          entranceDoor.y,
+          entranceDoor.size,
+          entranceDoor.size
+        );
+      }
+
+      // Karakter tampil begitu pintu selesai terbuka ('walking_out' ke atas)
+      const showPlayer = charReady && (entrancePhase === 'walking_out' || entrancePhase === 'closing' || entrancePhase === 'done');
+      if (showPlayer) {
+        let enterScale = 1;
+        if (entrancePhase === 'walking_out') {
+          const progress = Math.max(0, Math.min(1, (player.y - player.startY) / (player.targetY - player.startY)));
+          enterScale = 0.85 + 0.15 * progress;
+        }
+
+        const drawSize = player.size * enterScale;
+        const half = drawSize / 2;
+
         ctx.fillStyle = 'rgba(0,0,0,0.32)';
         ctx.beginPath();
-        ctx.ellipse(player.x, player.y + half - 24, 62, 15, 0, 0, Math.PI * 2);
+        ctx.ellipse(player.x, player.y + half - 24 * enterScale, 62 * enterScale, 15 * enterScale, 0, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.save();
         ctx.translate(player.x, player.y);
-        if (!isEntering && player.facingRight) ctx.scale(-1, 1);
+        if (entrancePhase === 'done' && player.facingRight) ctx.scale(-1, 1);
 
         let img;
-        if (isEntering) img = frontSprites[player.frontFrame];
+        if (entrancePhase === 'walking_out') img = frontSprites[player.frontFrame];
         else if (moving) img = walkSprites[player.frame];
         else img = idles[player.idleFrame % idles.length];
 
-        ctx.drawImage(img, -half, -half, player.size, player.size);
+        ctx.drawImage(img, -half, -half, drawSize, drawSize);
         ctx.restore();
       }
       ctx.restore();
