@@ -36,12 +36,7 @@
       border-radius: 999px;
       padding: 5px 16px;
     }
-    .top-bar h1 {
-      font-size: 0.82rem;
-      letter-spacing: 1.5px;
-      color: #4ade80;
-      white-space: nowrap;
-    }
+    .top-bar h1 { font-size: 0.82rem; letter-spacing: 1.5px; color: #4ade80; white-space: nowrap; }
     #btnBgm {
       background: rgba(15, 23, 42, 0.85);
       color: #9ca3af;
@@ -51,10 +46,7 @@
       font-size: 0.78rem;
       letter-spacing: 1px;
     }
-    #btnBgm.on {
-      border-color: #4ade80;
-      color: #4ade80;
-    }
+    #btnBgm.on { border-color: #4ade80; color: #4ade80; }
     canvas#gameCanvas {
       background: #1e2430;
       border: 3px solid #374151;
@@ -94,7 +86,6 @@
     button:disabled { opacity: 0.5; }
     #btnAction { background: #161d29; color: #9ca3af; min-width: 145px; }
     #btnAction.ready { background: #f59e0b; border-color: #fde68a; color: #111827; }
-
     @media (max-width: 649px) {
       .top-bar h1 { font-size: 0.75rem; letter-spacing: 1px; }
       #btnBgm { font-size: 0.72rem; padding: 5px 11px; }
@@ -102,10 +93,9 @@
       button { padding: 12px 14px; font-size: 0.84rem; }
       #btnAction { min-width: 122px; }
     }
-
     .modal-overlay {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
+      inset: 0;
       background: rgba(10, 13, 20, 0.92);
       display: none;
       align-items: center;
@@ -148,7 +138,7 @@
     video#pbVideo { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
     .countdown-badge {
       position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
+      inset: 0;
       display: none;
       align-items: center;
       justify-content: center;
@@ -159,7 +149,7 @@
     }
     .flash-fx {
       position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
+      inset: 0;
       background: #fff;
       opacity: 0;
       pointer-events: none;
@@ -184,20 +174,17 @@
 <body>
 
   <div id="headerRow" class="header-row">
-    <div class="top-bar">
-      <h1>COOLLABORAZINE // LOBBY</h1>
-    </div>
-    <button id="btnBgm" type="button" class="on">🔊 BGM: ON</button>
+    <div class="top-bar"><h1>COOLLABORAZINE // LOBBY</h1></div>
+    <button id="btnBgm" type="button" class="on">BGM: ON</button>
   </div>
 
   <audio id="bgmAudio" src="lobby_bgm.mp3" autoplay loop preload="auto"></audio>
-
   <canvas id="gameCanvas" width="1260" height="540"></canvas>
 
   <div id="controlsRow" class="controls">
     <div class="move-group">
-      <button id="btnLeft" type="button">◀ KIRI</button>
-      <button id="btnRight" type="button">KANAN ▶</button>
+      <button id="btnLeft" type="button">KIRI</button>
+      <button id="btnRight" type="button">KANAN</button>
     </div>
     <button id="btnAction" type="button">INTERAKSI</button>
   </div>
@@ -205,7 +192,7 @@
   <div id="photoboxModal" class="modal-overlay">
     <div class="photobox-card">
       <div class="pb-top">
-        <h2>★ COOLLABORAZINE PHOTOBOX</h2>
+        <h2>COOLLABORAZINE PHOTOBOX</h2>
         <button id="btnClosePb" type="button" class="btn-close-pb">TUTUP [X]</button>
       </div>
       <div id="cameraStage">
@@ -216,19 +203,28 @@
         </div>
         <p id="pbStatus" class="pb-status">Siap bergaya! Klik tombol di bawah untuk 3 pose.</p>
         <div class="pb-actions">
-          <button id="btnStartSnap" type="button" class="btn-snap">📸 MULAI FOTO (3 POSE)</button>
+          <button id="btnStartSnap" type="button" class="btn-snap">MULAI FOTO (3 POSE)</button>
         </div>
       </div>
       <div id="resultStage" class="strip-result">
         <img id="stripPreview" alt="Hasil Photostrip" />
         <p class="pb-status">Tekan <b>SIMPAN FOTO</b> atau tekan tahan gambar untuk simpan.</p>
         <div class="pb-actions">
-          <a id="btnDownloadStrip" class="btn-save" download="coollaborazine-photobox.png">⬇ SIMPAN FOTO</a>
-          <button id="btnRetake" type="button">🔄 FOTO ULANG</button>
+          <a id="btnDownloadStrip" class="btn-save" download="coollaborazine-photobox.png">SIMPAN FOTO</a>
+          <button id="btnRetake" type="button">FOTO ULANG</button>
         </div>
       </div>
     </div>
   </div>
+
+  <script>
+    window.onerror = function (msg) {
+      var b = document.createElement('div');
+      b.style.cssText = 'position:fixed;top:8px;left:8px;background:#7f1d1d;color:#fecaca;padding:8px 12px;font:12px monospace;z-index:99;border-radius:6px';
+      b.textContent = 'ERR: ' + msg;
+      document.body.appendChild(b);
+    };
+  </script>
 
   <script>
     const canvas = document.getElementById('gameCanvas');
@@ -238,27 +234,16 @@
     const controlsRow = document.getElementById('controlsRow');
 
     let walkSpeedPerSec = 400;
-
     function updateViewport() {
-      const screenW = window.innerWidth;
+      const w = window.innerWidth;
       let targetW = 1260;
       walkSpeedPerSec = 400;
-
-      if (screenW < 650) {
-        targetW = 480;
-        walkSpeedPerSec = 350;
-      } else if (screenW <= 1024) {
-        targetW = 860;
-        walkSpeedPerSec = 410;
-      }
-
-      if (canvas.width !== targetW) {
-        canvas.width = targetW;
-      }
+      if (w < 650) { targetW = 480; walkSpeedPerSec = 350; }
+      else if (w <= 1024) { targetW = 860; walkSpeedPerSec = 410; }
+      if (canvas.width !== targetW) canvas.width = targetW;
       headerRow.style.maxWidth = targetW + 'px';
       controlsRow.style.maxWidth = targetW + 'px';
     }
-
     updateViewport();
     window.addEventListener('resize', updateViewport);
 
@@ -269,131 +254,73 @@
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let sfxCtx = null;
-    let noiseBuffer = null;
-
-    function ensureSfxCtx() {
+    function getAc() {
       if (!AudioCtx) return null;
-      if (!sfxCtx) {
-        sfxCtx = new AudioCtx();
-        const len = Math.floor(sfxCtx.sampleRate * 0.05);
-        noiseBuffer = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
-        const data = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < len; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
-        }
-      }
-      if (sfxCtx.state === 'suspended') {
-        sfxCtx.resume().catch(() => {});
-      }
+      if (!sfxCtx) sfxCtx = new AudioCtx();
+      if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(function () {});
       return sfxCtx;
     }
 
-    function playStepSfx(isSecondFoot) {
+    function playStepSfx(second) {
       try {
-        const ac = ensureSfxCtx();
+        const ac = getAc();
         if (!ac || ac.state !== 'running') return;
         const now = ac.currentTime;
-
         const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        const pitchShift = isSecondFoot ? 1.08 : 1.0;
-
+        const g = ac.createGain();
+        const p = second ? 1.08 : 1.0;
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(125 * pitchShift, now);
-        osc.frequency.exponentialRampToValueAtTime(52 * pitchShift, now + 0.045);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.065, now + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
-
-        osc.connect(gain);
-        gain.connect(ac.destination);
+        osc.frequency.setValueAtTime(125 * p, now);
+        osc.frequency.exponentialRampToValueAtTime(52 * p, now + 0.045);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.065, now + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+        osc.connect(g);
+        g.connect(ac.destination);
         osc.start(now);
         osc.stop(now + 0.055);
-
-        if (noiseBuffer) {
-          const noise = ac.createBufferSource();
-          const filter = ac.createBiquadFilter();
-          const nGain = ac.createGain();
-
-          noise.buffer = noiseBuffer;
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(520, now);
-
-          nGain.gain.setValueAtTime(0.025, now);
-          nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
-
-          noise.connect(filter);
-          filter.connect(nGain);
-          nGain.connect(ac.destination);
-          noise.start(now);
-        }
       } catch (e) {}
     }
 
-    function playDoorSfx(isClosing) {
+    function playDoorSfx(closing) {
       try {
-        const ac = ensureSfxCtx();
+        const ac = getAc();
         if (!ac || ac.state !== 'running') return;
         const now = ac.currentTime;
-
         const osc = ac.createOscillator();
-        const gain = ac.createGain();
+        const g = ac.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(isClosing ? 160 : 110, now);
-        osc.frequency.exponentialRampToValueAtTime(isClosing ? 75 : 185, now + 0.14);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.055, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
-
-        osc.connect(gain);
-        gain.connect(ac.destination);
+        osc.frequency.setValueAtTime(closing ? 160 : 110, now);
+        osc.frequency.exponentialRampToValueAtTime(closing ? 75 : 185, now + 0.14);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.055, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+        osc.connect(g);
+        g.connect(ac.destination);
         osc.start(now);
         osc.stop(now + 0.16);
       } catch (e) {}
     }
 
-    function updateBgmUI() {
-      if (bgmEnabled) {
-        btnBgm.textContent = '🔊 BGM: ON';
-        btnBgm.classList.add('on');
-      } else {
-        btnBgm.textContent = '🔇 BGM: OFF';
-        btnBgm.classList.remove('on');
-      }
-    }
-
     function tryPlayAudio() {
-      ensureSfxCtx();
-      if (!bgmEnabled) return;
-      if (bgmAudio.paused) {
-        bgmAudio.play().catch(() => {});
-      }
+      getAc();
+      if (bgmEnabled && bgmAudio.paused) bgmAudio.play().catch(function () {});
     }
 
-    updateBgmUI();
-    tryPlayAudio();
-
-    ['touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
-      document.addEventListener(evt, (e) => {
-        ensureSfxCtx();
-        if (e.target === btnBgm) return;
-        if (bgmEnabled && bgmAudio.paused) {
-          tryPlayAudio();
-        }
+    ['touchstart', 'pointerdown', 'keydown'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        getAc();
+        if (e.target !== btnBgm) tryPlayAudio();
       }, { passive: true });
     });
 
-    btnBgm.onclick = () => {
-      ensureSfxCtx();
+    btnBgm.onclick = function () {
+      getAc();
       bgmEnabled = !bgmEnabled;
-      updateBgmUI();
-      if (bgmEnabled) {
-        bgmAudio.play().catch(() => {});
-      } else {
-        bgmAudio.pause();
-      }
+      btnBgm.textContent = bgmEnabled ? 'BGM: ON' : 'BGM: OFF';
+      btnBgm.classList.toggle('on', bgmEnabled);
+      if (bgmEnabled) bgmAudio.play().catch(function () {});
+      else bgmAudio.pause();
     };
 
     const WORLD_WIDTH = 2100;
@@ -404,129 +331,72 @@
       let i = 0;
       const img = new Image();
       function next() {
-        if (i >= list.length) {
-          if (fail) fail();
-          return;
-        }
+        if (i >= list.length) { if (fail) fail(); return; }
         img.src = list[i++];
       }
-      img.onload = () => { if (ok) ok(img); };
+      img.onload = function () { if (ok) ok(img); };
       img.onerror = next;
       next();
       return img;
     }
 
-    let bgReady = false;
-    let bgErr = false;
-    const lobbyBg = loadImg(
-      ['lobby_bg.png', 'lobby_bg.PNG', 'lobby_bg.png.PNG'],
-      () => { bgReady = true; },
-      () => { bgErr = true; }
+    let bgReady = false, bgErr = false, errMsg = '';
+    const lobbyBg = loadImg(['lobby_bg.png', 'lobby_bg.PNG', 'lobby_bg.png.PNG'],
+      function () { bgReady = true; },
+      function () { bgErr = true; }
     );
 
-    const doorFiles = ['door1', 'door2', 'door3', 'door4'];
     const doorSprites = [];
     const doorLoaded = [false, false, false, false];
     let doorOk = 0;
-    let errMsg = '';
-
-    doorFiles.forEach((f, idx) => {
+    ['door1', 'door2', 'door3', 'door4'].forEach(function (f, idx) {
       const cap = f.charAt(0).toUpperCase() + f.slice(1);
-      const up = f.toUpperCase();
       doorSprites[idx] = loadImg(
-        [
-          f + '.png', f + '.PNG',
-          f + '.png.PNG', f + '.PNG.PNG',
-          cap + '.png', cap + '.PNG',
-          up + '.png', up + '.PNG',
-          f + '.jpg', f + '.JPG',
-          f, cap, up
-        ],
-        () => {
-          doorLoaded[idx] = true;
-          doorOk++;
-        },
-        () => {
-          if (!errMsg) errMsg = 'Gambar ' + f + ' tidak ditemukan';
-        }
+        [f + '.png', f + '.PNG', f + '.png.PNG', cap + '.png', cap + '.PNG', f],
+        function () { doorLoaded[idx] = true; doorOk++; },
+        function () { if (!errMsg) errMsg = 'File ' + f + ' tidak ditemukan'; }
       );
     });
 
-    const walkFiles = ['IMG_2705.PNG', 'IMG_2706.PNG', 'IMG_2707.PNG', 'IMG_2708.PNG'];
     const walkSprites = [];
     const walkLoaded = [false, false, false, false];
     let walkOk = 0;
-    walkFiles.forEach((f, idx) => {
-      walkSprites[idx] = loadImg(
-        [f, f.toLowerCase()],
-        () => { walkLoaded[idx] = true; walkOk++; },
-        () => { if (!errMsg) errMsg = f + ' gagal dimuat'; }
-      );
+    ['IMG_2705.PNG', 'IMG_2706.PNG', 'IMG_2707.PNG', 'IMG_2708.PNG'].forEach(function (f, idx) {
+      walkSprites[idx] = loadImg([f, f.toLowerCase()], function () { walkLoaded[idx] = true; walkOk++; });
     });
 
-    const frontFiles = ['front1.png', 'front2.png', 'front3.png', 'front4.png'];
     const frontSprites = [];
     const frontLoaded = [false, false, false, false];
     let frontOk = 0;
-    frontFiles.forEach((f, idx) => {
-      frontSprites[idx] = loadImg(
-        [f, f.toUpperCase()],
-        () => { frontLoaded[idx] = true; frontOk++; },
-        () => { if (!errMsg) errMsg = f + ' gagal dimuat'; }
-      );
+    ['front1.png', 'front2.png', 'front3.png', 'front4.png'].forEach(function (f, idx) {
+      frontSprites[idx] = loadImg([f, f.toUpperCase()], function () { frontLoaded[idx] = true; frontOk++; });
     });
 
-    let idle1Ok = false;
-    let idle2Ok = false;
-    const idle1 = loadImg(['idle.png', 'idle.PNG'], () => { idle1Ok = true; }, () => { if (!errMsg) errMsg = 'idle.png gagal dimuat'; });
-    const idle2 = loadImg(['idle2.png', 'idle2.PNG'], () => { idle2Ok = true; });
+    let idle1Ok = false, idle2Ok = false;
+    const idle1 = loadImg(['idle.png', 'idle.PNG'], function () { idle1Ok = true; });
+    const idle2 = loadImg(['idle2.png', 'idle2.PNG'], function () { idle2Ok = true; });
 
     const zones = [
       { id: 'entrance', name: 'ENTRANCE', x: 60, w: 250, color: '#86efac', interactive: false },
-      { id: 'reception', name: 'RECEPTION', x: 380, w: 260, color: '#fde047', interactive: true, title: 'RECEPTION — LIBRARIAN', text: 'Selamat datang di COOLLABORAZINE! Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library.' },
+      { id: 'reception', name: 'RECEPTION', x: 380, w: 260, color: '#fde047', interactive: true, title: 'RECEPTION - LIBRARIAN', text: 'Selamat datang di COOLLABORAZINE! Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library.' },
       { id: 'campaign', name: 'CAMPAIGN', x: 710, w: 260, color: '#c4b5fd', interactive: true, title: 'CAMPAIGN BOARD', text: 'Info Open Submission aktif & arsip campaign edisi sebelumnya tampil di papan ini.' },
       { id: 'dressroom', name: 'DRESS ROOM', x: 1040, w: 260, color: '#93c5fd', interactive: true, title: 'DRESS ROOM', text: 'Pintu ruang ganti! Peserta campaign dengan privilege bisa mengganti outfit di sini.' },
       { id: 'photobox', name: 'PHOTOBOX', x: 1370, w: 260, color: '#f472b6', interactive: true, action: 'photobox' },
       { id: 'library', name: 'LIBRARY', x: 1700, w: 300, color: '#fca5a5', interactive: true, title: 'LIBRARY ENTRANCE', text: 'Pintu utama menuju ruang koleksi zine COOLLABORAZINE.' }
     ];
 
-    const entranceDoor = {
-      x: 185,
-      y: 50,
-      size: 410,
-      frame: 0,
-      timer: 0,
-      openInterval: 145,
-      closeInterval: 135
-    };
-
+    const entranceDoor = { x: 185, y: 50, size: 410, frame: 0, timer: 0, openInterval: 145, closeInterval: 135 };
     const player = {
-      x: 185,
-      startY: 300,
-      y: 300,
-      targetY: 370,
-      enterSpeed: 56,
-      size: 330,
-      facingRight: true,
-      frame: 0,
-      timer: 0,
-      interval: 115,
-      frontFrame: 0,
-      frontTimer: 0,
-      frontInterval: 190,
-      idleFrame: 0,
-      idleTimer: 0,
-      idleInterval: 420
+      x: 185, startY: 300, y: 300, targetY: 370, enterSpeed: 56, size: 330,
+      facingRight: true, frame: 0, timer: 0, interval: 115,
+      frontFrame: 0, frontTimer: 0, frontInterval: 190,
+      idleFrame: 0, idleTimer: 0, idleInterval: 420
     };
 
     let entrancePhase = 'loading';
     let phaseTimer = 0;
     let loadWaitTimer = 0;
-
-    let camX = 0;
-    let activeZone = null;
-    let dialog = null;
-    let pbOpen = false;
+    let camX = 0, activeZone = null, dialog = null, pbOpen = false;
     const keys = { left: false, right: false };
 
     function interact() {
@@ -539,7 +409,7 @@
       }
     }
 
-    window.addEventListener('keydown', (e) => {
+    window.addEventListener('keydown', function (e) {
       tryPlayAudio();
       if (entrancePhase !== 'done') return;
       if (pbOpen) { if (e.key === 'Escape') closePhotobox(); return; }
@@ -549,8 +419,7 @@
       if (k === 'e' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); interact(); }
       if (e.key === 'Escape') dialog = null;
     });
-
-    window.addEventListener('keyup', (e) => {
+    window.addEventListener('keyup', function (e) {
       const k = e.key.toLowerCase();
       if (e.key === 'ArrowLeft' || k === 'a') keys.left = false;
       if (e.key === 'ArrowRight' || k === 'd') keys.right = false;
@@ -558,16 +427,16 @@
 
     const btnLeft = document.getElementById('btnLeft');
     const btnRight = document.getElementById('btnRight');
-    btnLeft.onmousedown = () => { tryPlayAudio(); if (entrancePhase === 'done') keys.left = true; };
-    btnLeft.onmouseup = btnLeft.onmouseleave = () => { keys.left = false; };
-    btnLeft.ontouchstart = (e) => { e.preventDefault(); tryPlayAudio(); if (entrancePhase === 'done') keys.left = true; };
-    btnLeft.ontouchend = btnLeft.ontouchcancel = () => { keys.left = false; };
+    btnLeft.onmousedown = function () { tryPlayAudio(); if (entrancePhase === 'done') keys.left = true; };
+    btnLeft.onmouseup = btnLeft.onmouseleave = function () { keys.left = false; };
+    btnLeft.ontouchstart = function (e) { e.preventDefault(); tryPlayAudio(); if (entrancePhase === 'done') keys.left = true; };
+    btnLeft.ontouchend = btnLeft.ontouchcancel = function () { keys.left = false; };
 
-    btnRight.onmousedown = () => { tryPlayAudio(); if (entrancePhase === 'done') keys.right = true; };
-    btnRight.onmouseup = btnRight.onmouseleave = () => { keys.right = false; };
-    btnRight.ontouchstart = (e) => { e.preventDefault(); tryPlayAudio(); if (entrancePhase === 'done') keys.right = true; };
-    btnRight.ontouchend = btnRight.ontouchcancel = () => { keys.right = false; };
-    btnAction.onclick = (e) => { e.preventDefault(); interact(); };
+    btnRight.onmousedown = function () { tryPlayAudio(); if (entrancePhase === 'done') keys.right = true; };
+    btnRight.onmouseup = btnRight.onmouseleave = function () { keys.right = false; };
+    btnRight.ontouchstart = function (e) { e.preventDefault(); tryPlayAudio(); if (entrancePhase === 'done') keys.right = true; };
+    btnRight.ontouchend = btnRight.ontouchcancel = function () { keys.right = false; };
+    btnAction.onclick = function (e) { e.preventDefault(); interact(); };
 
     const pbModal = document.getElementById('photoboxModal');
     const pbVideo = document.getElementById('pbVideo');
@@ -580,8 +449,7 @@
     const resStage = document.getElementById('resultStage');
     const stripImg = document.getElementById('stripPreview');
     const btnSave = document.getElementById('btnDownloadStrip');
-    let stream = null;
-    let snapping = false;
+    let stream = null, snapping = false;
 
     async function openPhotobox() {
       keys.left = keys.right = false;
@@ -603,22 +471,22 @@
 
     function closePhotobox() {
       if (snapping) return;
-      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
       pbVideo.srcObject = null;
       pbModal.classList.remove('open');
       pbOpen = false;
     }
 
     btnClosePb.onclick = closePhotobox;
-    document.getElementById('btnRetake').onclick = () => {
+    document.getElementById('btnRetake').onclick = function () {
       resStage.style.display = 'none';
       camStage.style.display = 'block';
       pbStatus.textContent = 'Siap bergaya! Klik tombol untuk 3 pose.';
     };
 
-    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-    btnSnap.onclick = async () => {
+    btnSnap.onclick = async function () {
       if (snapping || !stream) return;
       snapping = true; btnSnap.disabled = true; btnClosePb.disabled = true;
       const shots = [];
@@ -628,15 +496,13 @@
         for (let c = 3; c >= 1; c--) { badge.textContent = c; await wait(800); }
         badge.style.display = 'none';
         flash.style.opacity = '0.95';
-        setTimeout(() => { flash.style.opacity = '0'; }, 180);
+        setTimeout(function () { flash.style.opacity = '0'; }, 180);
 
         const cnv = document.createElement('canvas');
         cnv.width = 480; cnv.height = 360;
         const c2 = cnv.getContext('2d');
-        const vw = pbVideo.videoWidth || 640;
-        const vh = pbVideo.videoHeight || 480;
-        const r = 4 / 3;
-        const vr = vw / vh;
+        const vw = pbVideo.videoWidth || 640, vh = pbVideo.videoHeight || 480;
+        const r = 4 / 3, vr = vw / vh;
         let sx = 0, sy = 0, sw = vw, sh = vh;
         if (vr > r) { sw = vh * r; sx = (vw - sw) / 2; }
         else { sh = vw / r; sy = (vh - sh) / 2; }
@@ -655,9 +521,9 @@
       sc.fillStyle = '#4ade80'; sc.font = 'bold 20px Courier New'; sc.textAlign = 'center';
       sc.fillText('COOLLABORAZINE', 204, 34);
       sc.fillStyle = '#f472b6'; sc.font = 'bold 12px Courier New';
-      sc.fillText('★ DIGITAL LIBRARY PHOTOBOOTH ★', 204, 52);
+      sc.fillText('DIGITAL LIBRARY PHOTOBOOTH', 204, 52);
 
-      shots.forEach((f, i) => {
+      shots.forEach(function (f, i) {
         const y = 64 + i * 286;
         sc.drawImage(f, 24, y, 360, 270);
         sc.strokeStyle = '#374151'; sc.lineWidth = 3; sc.strokeRect(24, y, 360, 270);
@@ -665,7 +531,7 @@
 
       const d = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
       sc.fillStyle = '#f9fafb'; sc.font = 'bold 13px Courier New';
-      sc.fillText('VISITOR PASS • ' + d, 204, 936);
+      sc.fillText('VISITOR PASS - ' + d, 204, 936);
 
       const url = strip.toDataURL('image/png');
       stripImg.src = url; btnSave.href = url;
@@ -674,8 +540,7 @@
     };
 
     function wrap(txt, maxW) {
-      const words = txt.split(' ');
-      const lines = [];
+      const words = txt.split(' '), lines = [];
       let line = words[0];
       for (let i = 1; i < words.length; i++) {
         if (ctx.measureText(line + ' ' + words[i]).width < maxW) line += ' ' + words[i];
@@ -687,19 +552,13 @@
 
     function getDoorSprite() {
       if (doorLoaded[entranceDoor.frame]) return doorSprites[entranceDoor.frame];
-      for (let i = 0; i < 4; i++) {
-        if (doorLoaded[i]) return doorSprites[i];
-      }
+      for (let i = 0; i < 4; i++) { if (doorLoaded[i]) return doorSprites[i]; }
       return null;
     }
 
     function getPlayerSprite(moving, idles) {
-      if (entrancePhase === 'walking_out') {
-        if (frontLoaded[player.frontFrame]) return frontSprites[player.frontFrame];
-      }
-      if (moving) {
-        if (walkLoaded[player.frame]) return walkSprites[player.frame];
-      }
+      if (entrancePhase === 'walking_out' && frontLoaded[player.frontFrame]) return frontSprites[player.frontFrame];
+      if (moving && walkLoaded[player.frame]) return walkSprites[player.frame];
       if (idles.length > 0) return idles[player.idleFrame % idles.length];
       return null;
     }
@@ -727,58 +586,47 @@
           entrancePhase = 'wait_open';
           phaseTimer = 0;
         }
-      } else {
-        if (entrancePhase === 'wait_open') {
-          entranceDoor.frame = 0;
-          phaseTimer += dt;
-          if (phaseTimer >= 350) {
-            phaseTimer = 0;
-            entrancePhase = doorOk > 0 ? 'opening' : 'walking_out';
-            if (doorOk > 0) playDoorSfx(false);
-          }
-        } else if (entrancePhase === 'opening') {
-          entranceDoor.timer += dt;
-          if (entranceDoor.timer >= entranceDoor.openInterval) {
-            entranceDoor.timer = 0;
-            if (entranceDoor.frame < 3) {
-              entranceDoor.frame++;
-            } else {
-              entrancePhase = 'walking_out';
-            }
-          }
-        } else if (entrancePhase === 'walking_out') {
-          entranceDoor.frame = 3;
-          player.frontTimer += dt;
-          if (player.frontTimer >= player.frontInterval) {
-            player.frontFrame = (player.frontFrame + 1) % 4;
-            player.frontTimer = 0;
-            if (player.frontFrame === 1 || player.frontFrame === 3) {
-              playStepSfx(player.frontFrame === 3);
-            }
-          }
-          player.y += player.enterSpeed * (dt / 1000);
-          if (player.y >= player.targetY) {
-            player.y = player.targetY;
-            entrancePhase = doorOk > 0 ? 'closing' : 'done';
-            entranceDoor.timer = 0;
-            if (doorOk > 0) playDoorSfx(true);
-          }
-        } else if (entrancePhase === 'closing') {
-          entranceDoor.timer += dt;
-          if (entranceDoor.timer >= entranceDoor.closeInterval) {
-            entranceDoor.timer = 0;
-            if (entranceDoor.frame > 0) {
-              entranceDoor.frame--;
-            } else {
-              entrancePhase = 'done';
-              player.facingRight = true;
-            }
-          }
-        } else if (!dialog && !pbOpen) {
-          const moveStep = walkSpeedPerSec * (dt / 1000);
-          if (keys.left) { player.x -= moveStep; player.facingRight = false; moving = true; }
-          if (keys.right) { player.x += moveStep; player.facingRight = true; moving = true; }
+      } else if (entrancePhase === 'wait_open') {
+        entranceDoor.frame = 0;
+        phaseTimer += dt;
+        if (phaseTimer >= 350) {
+          phaseTimer = 0;
+          entrancePhase = doorOk > 0 ? 'opening' : 'walking_out';
+          if (doorOk > 0) playDoorSfx(false);
         }
+      } else if (entrancePhase === 'opening') {
+        entranceDoor.timer += dt;
+        if (entranceDoor.timer >= entranceDoor.openInterval) {
+          entranceDoor.timer = 0;
+          if (entranceDoor.frame < 3) entranceDoor.frame++;
+          else entrancePhase = 'walking_out';
+        }
+      } else if (entrancePhase === 'walking_out') {
+        entranceDoor.frame = 3;
+        player.frontTimer += dt;
+        if (player.frontTimer >= player.frontInterval) {
+          player.frontFrame = (player.frontFrame + 1) % 4;
+          player.frontTimer = 0;
+          if (player.frontFrame === 1 || player.frontFrame === 3) playStepSfx(player.frontFrame === 3);
+        }
+        player.y += player.enterSpeed * (dt / 1000);
+        if (player.y >= player.targetY) {
+          player.y = player.targetY;
+          entrancePhase = doorOk > 0 ? 'closing' : 'done';
+          entranceDoor.timer = 0;
+          if (doorOk > 0) playDoorSfx(true);
+        }
+      } else if (entrancePhase === 'closing') {
+        entranceDoor.timer += dt;
+        if (entranceDoor.timer >= entranceDoor.closeInterval) {
+          entranceDoor.timer = 0;
+          if (entranceDoor.frame > 0) entranceDoor.frame--;
+          else { entrancePhase = 'done'; player.facingRight = true; }
+        }
+      } else if (!dialog && !pbOpen) {
+        const step = walkSpeedPerSec * (dt / 1000);
+        if (keys.left) { player.x -= step; player.facingRight = false; moving = true; }
+        if (keys.right) { player.x += step; player.facingRight = true; moving = true; }
       }
 
       if (player.x < 85) player.x = 85;
@@ -790,10 +638,123 @@
           if (player.timer >= player.interval) {
             player.frame = (player.frame + 1) % 4;
             player.timer = 0;
-            if (player.frame === 1 || player.frame === 3) {
-              playStepSfx(player.frame === 3);
-            }
+            if (player.frame === 1 || player.frame === 3) playStepSfx(player.frame === 3);
           }
         } else {
           player.frame = 0; player.timer = 0;
-          if (idles.length >
+          if (idles.length > 1) {
+            player.idleTimer += dt;
+            if (player.idleTimer >= player.idleInterval) {
+              player.idleFrame = (player.idleFrame + 1) % idles.length;
+              player.idleTimer = 0;
+            }
+          }
+        }
+      }
+
+      activeZone = zones.find(function (z) { return player.x >= z.x && player.x <= z.x + z.w; }) || null;
+      if (entrancePhase !== 'done') { btnAction.textContent = 'MASUK...'; btnAction.classList.remove('ready'); }
+      else if (dialog) { btnAction.textContent = 'TUTUP [X]'; btnAction.classList.add('ready'); }
+      else if (activeZone && activeZone.interactive) {
+        btnAction.textContent = activeZone.action === 'photobox' ? 'PHOTOBOX' : 'CEK ' + activeZone.name;
+        btnAction.classList.add('ready');
+      } else { btnAction.textContent = 'INTERAKSI'; btnAction.classList.remove('ready'); }
+
+      const maxCam = Math.max(0, WORLD_WIDTH - canvas.width);
+      const target = Math.max(0, Math.min(maxCam, player.x - canvas.width / 2));
+      camX += (target - camX) * (1 - Math.exp(-9 * (dt / 1000)));
+
+      ctx.save();
+      ctx.translate(-Math.round(camX), 0);
+
+      if (bgReady) ctx.drawImage(lobbyBg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      else {
+        ctx.fillStyle = '#1e2430'; ctx.fillRect(0, 0, WORLD_WIDTH, WALL_HEIGHT);
+        ctx.fillStyle = '#2d3545'; ctx.fillRect(0, WALL_HEIGHT, WORLD_WIDTH, 160);
+      }
+
+      zones.forEach(function (z) {
+        if (z.id === 'entrance' && doorOk > 0) return;
+        const cur = activeZone && activeZone.id === z.id;
+        ctx.save();
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = cur ? z.color : 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = cur ? 3 : 1.5;
+        ctx.strokeRect(z.x, 120, z.w, WALL_HEIGHT - 120);
+        ctx.restore();
+
+        ctx.fillStyle = cur ? z.color : 'rgba(15,23,42,0.72)';
+        ctx.fillRect(z.x + 18, 90, z.w - 36, 24);
+        ctx.fillStyle = cur ? '#111827' : '#e5e7eb';
+        ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'center';
+        ctx.fillText(z.name, z.x + z.w / 2, 106);
+
+        if (z.interactive) {
+          const b = Math.sin(t / 220) * 4;
+          ctx.fillStyle = cur ? '#fbbf24' : 'rgba(255,255,255,0.55)';
+          ctx.font = 'bold 16px Courier New';
+          ctx.fillText(z.action === 'photobox' ? '[CAM]' : '[!]', z.x + z.w / 2, 154 + b);
+        }
+      });
+
+      const dImg = getDoorSprite();
+      if (dImg) ctx.drawImage(dImg, entranceDoor.x - entranceDoor.size / 2, entranceDoor.y, entranceDoor.size, entranceDoor.size);
+
+      if (entrancePhase === 'walking_out' || entrancePhase === 'closing' || entrancePhase === 'done') {
+        let enterScale = 1;
+        if (entrancePhase === 'walking_out') {
+          const p = Math.max(0, Math.min(1, (player.y - player.startY) / (player.targetY - player.startY)));
+          enterScale = 0.85 + 0.15 * p;
+        }
+        const drawSize = player.size * enterScale;
+        const half = drawSize / 2;
+
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(player.x, player.y + half - 24 * enterScale, 62 * enterScale, 15 * enterScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const pImg = getPlayerSprite(moving, idles);
+        if (pImg) {
+          ctx.save();
+          ctx.translate(player.x, player.y);
+          if (entrancePhase === 'done' && player.facingRight) ctx.scale(-1, 1);
+          ctx.drawImage(pImg, -half, -half, drawSize, drawSize);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      const px = canvas.width - 134;
+      ctx.fillStyle = 'rgba(17,24,39,0.75)'; ctx.fillRect(px, 14, 120, 14);
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.strokeRect(px, 14, 120, 14);
+      ctx.fillStyle = '#4ade80'; ctx.beginPath();
+      ctx.arc(px + (player.x / WORLD_WIDTH) * 110 + 5, 21, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      if (bgErr || errMsg) {
+        ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(14, 14, 340, 28);
+        ctx.fillStyle = '#f87171'; ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'left';
+        ctx.fillText(errMsg || 'lobby_bg belum ditemukan', 24, 32);
+      }
+
+      if (dialog) {
+        const bw = canvas.width - 36;
+        const lines = wrap(dialog.text, bw - 36);
+        const bh = Math.max(135, 82 + lines.length * 22);
+        const by = canvas.height - bh - 18;
+        ctx.fillStyle = 'rgba(15,23,42,0.96)'; ctx.fillRect(18, by, bw, bh);
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.strokeRect(18, by, bw, bh);
+        ctx.fillStyle = '#4ade80'; ctx.font = 'bold 15px Courier New'; ctx.textAlign = 'left';
+        ctx.fillText(dialog.title, 36, by + 30);
+        ctx.fillStyle = '#f3f4f6'; ctx.font = '14px Courier New';
+        lines.forEach(function (l, i) { ctx.fillText(l, 36, by + 58 + i * 22); });
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'right';
+        ctx.fillText('Tekan TUTUP [X]', 18 + bw - 18, by + bh - 14);
+      }
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
