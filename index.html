@@ -409,7 +409,7 @@
       const img = new Image();
       function next() {
         if (i >= list.length) { if (fail) fail(); return; }
-        img.src = list[i++] + '?v=7';
+        img.src = list[i++] + '?v=8';
       }
       img.onload = () => { if (ok) ok(img); };
       img.onerror = next;
@@ -482,7 +482,7 @@
 
     const entranceDoor = {
       x: 185,
-      y: 99,
+      y: 60,
       size: 410,
       frame: 0,
       timer: 0,
@@ -492,10 +492,10 @@
 
     const player = {
       x: 185,
-      startY: 325,
-      y: 325,
+      startY: 305,
+      y: 305,
       targetY: 370,
-      enterSpeed: 52,
+      enterSpeed: 56,
       size: 330,
       facingRight: true,
       frame: 0,
