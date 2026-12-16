@@ -218,15 +218,6 @@
   </div>
 
   <script>
-    window.onerror = function (msg) {
-      var b = document.createElement('div');
-      b.style.cssText = 'position:fixed;top:8px;left:8px;background:#7f1d1d;color:#fecaca;padding:8px 12px;font:12px monospace;z-index:99;border-radius:6px';
-      b.textContent = 'ERR: ' + msg;
-      document.body.appendChild(b);
-    };
-  </script>
-
-  <script>
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const btnAction = document.getElementById('btnAction');
@@ -377,17 +368,17 @@
     const idle2 = loadImg(['idle2.png', 'idle2.PNG'], function () { idle2Ok = true; });
 
     const zones = [
-      { id: 'entrance', name: 'ENTRANCE', x: 60, w: 250, color: '#86efac', interactive: false },
-      { id: 'reception', name: 'RECEPTION', x: 380, w: 260, color: '#fde047', interactive: true, title: 'RECEPTION - LIBRARIAN', text: 'Selamat datang di COOLLABORAZINE! Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library.' },
-      { id: 'campaign', name: 'CAMPAIGN', x: 710, w: 260, color: '#c4b5fd', interactive: true, title: 'CAMPAIGN BOARD', text: 'Info Open Submission aktif & arsip campaign edisi sebelumnya tampil di papan ini.' },
-      { id: 'dressroom', name: 'DRESS ROOM', x: 1040, w: 260, color: '#93c5fd', interactive: true, title: 'DRESS ROOM', text: 'Pintu ruang ganti! Peserta campaign dengan privilege bisa mengganti outfit di sini.' },
-      { id: 'photobox', name: 'PHOTOBOX', x: 1370, w: 260, color: '#f472b6', interactive: true, action: 'photobox' },
+      { id: 'entrance', name: 'ENTRANCE', x: 60, w: 300, color: '#86efac', interactive: false },
+      { id: 'reception', name: 'RECEPTION', x: 420, w: 260, color: '#fde047', interactive: true, title: 'RECEPTION - LIBRARIAN', text: 'Selamat datang di COOLLABORAZINE! Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library.' },
+      { id: 'campaign', name: 'CAMPAIGN', x: 740, w: 260, color: '#c4b5fd', interactive: true, title: 'CAMPAIGN BOARD', text: 'Info Open Submission aktif & arsip campaign edisi sebelumnya tampil di papan ini.' },
+      { id: 'dressroom', name: 'DRESS ROOM', x: 1060, w: 260, color: '#93c5fd', interactive: true, title: 'DRESS ROOM', text: 'Pintu ruang ganti! Peserta campaign dengan privilege bisa mengganti outfit di sini.' },
+      { id: 'photobox', name: 'PHOTOBOX', x: 1380, w: 260, color: '#f472b6', interactive: true, action: 'photobox' },
       { id: 'library', name: 'LIBRARY', x: 1700, w: 300, color: '#fca5a5', interactive: true, title: 'LIBRARY ENTRANCE', text: 'Pintu utama menuju ruang koleksi zine COOLLABORAZINE.' }
     ];
 
-    const entranceDoor = { x: 185, y: 50, size: 410, frame: 0, timer: 0, openInterval: 145, closeInterval: 135 };
+    const entranceDoor = { x: 215, y: -12, size: 480, frame: 0, timer: 0, openInterval: 145, closeInterval: 135 };
     const player = {
-      x: 185, startY: 300, y: 300, targetY: 370, enterSpeed: 56, size: 330,
+      x: 215, startY: 290, y: 290, targetY: 370, enterSpeed: 62, size: 330,
       facingRight: true, frame: 0, timer: 0, interval: 115,
       frontFrame: 0, frontTimer: 0, frontInterval: 190,
       idleFrame: 0, idleTimer: 0, idleInterval: 420
