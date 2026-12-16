@@ -243,7 +243,7 @@
     function updateViewport() {
       const screenW = window.innerWidth;
       let targetW = 1260;       // Desktop / Laptop (> 1024px)
-      walkSpeedPerSec = 400;    // Kecepatan desktop 400 px/detik
+      walkSpeedPerSec = 400;
 
       if (screenW < 650) {
         targetW = 480;          // HP / Smartphone
@@ -409,7 +409,7 @@
       const img = new Image();
       function next() {
         if (i >= list.length) { if (fail) fail(); return; }
-        img.src = list[i++];
+        img.src = list[i++] + '?v=7';
       }
       img.onload = () => { if (ok) ok(img); };
       img.onerror = next;
@@ -426,18 +426,30 @@
 
     const doorFiles = ['door1', 'door2', 'door3', 'door4'];
     const doorSprites = [];
+    const doorLoaded = [false, false, false, false];
     let doorOk = 0, errMsg = '';
+
     doorFiles.forEach((f, idx) => {
       const cap = f.charAt(0).toUpperCase() + f.slice(1);
+      const up = f.toUpperCase();
+      const num = idx + 1;
       doorSprites[idx] = loadImg(
         [
-          f + '.png', f + '.PNG', f + '.png.PNG',
+          f + '.png', f + '.PNG',
+          f + '.png.png', f + '.png.PNG', f + '.PNG.png', f + '.PNG.PNG',
           cap + '.png', cap + '.PNG',
-          f + '.jpeg', f + '.jpg', f + '.JPEG', f + '.JPG',
-          f, cap
+          up + '.png', up + '.PNG',
+          'door ' + num + '.png', 'door ' + num + '.PNG',
+          f + '.webp', f + '.jpg', f + '.JPG', f + '.jpeg', f + '.JPEG',
+          f, cap, up
         ],
-        () => { doorOk++; },
-        () => { if (!errMsg) errMsg = 'File ' + f + ' tidak ditemukan di repo'; }
+        () => {
+          doorLoaded[idx] = true;
+          doorOk++;
+        },
+        () => {
+          if (!errMsg) errMsg = 'Gambar ' + f + ' belum terbaca';
+        }
       );
     });
 
@@ -470,20 +482,20 @@
 
     const entranceDoor = {
       x: 185,
-      y: 20,
+      y: 99,
       size: 410,
       frame: 0,
       timer: 0,
-      openInterval: 135,
-      closeInterval: 125
+      openInterval: 145,
+      closeInterval: 135
     };
 
     const player = {
       x: 185,
-      startY: 278,
-      y: 278,
+      startY: 325,
+      y: 325,
       targetY: 370,
-      enterSpeed: 64,
+      enterSpeed: 52,
       size: 330,
       facingRight: true,
       frame: 0,
@@ -497,8 +509,9 @@
       idleInterval: 420
     };
 
-    let entrancePhase = 'wait_open';
+    let entrancePhase = 'loading';
     let phaseTimer = 0;
+    let loadWaitTimer = 0;
 
     let camX = 0, activeZone = null, dialog = null, pbOpen = false;
     const keys = { left: false, right: false };
@@ -667,7 +680,13 @@
       const doorsReady = doorOk === 4;
       let moving = false;
 
-      if (charReady) {
+      if (entrancePhase === 'loading') {
+        loadWaitTimer += dt;
+        if (charReady && (doorsReady || loadWaitTimer >= 2500)) {
+          entrancePhase = 'wait_open';
+          phaseTimer = 0;
+        }
+      } else if (charReady) {
         if (entrancePhase === 'wait_open') {
           entranceDoor.frame = 0;
           phaseTimer += dt;
@@ -773,7 +792,7 @@
       }
 
       zones.forEach((z) => {
-        if (z.id === 'entrance' && doorsReady) return;
+        if (z.id === 'entrance' && doorOk > 0) return;
         const cur = activeZone && activeZone.id === z.id;
         ctx.save();
         ctx.setLineDash([8, 6]);
@@ -796,7 +815,7 @@
         }
       });
 
-      if (doorsReady) {
+      if (doorLoaded[entranceDoor.frame]) {
         const dImg = doorSprites[entranceDoor.frame];
         ctx.drawImage(
           dImg,
