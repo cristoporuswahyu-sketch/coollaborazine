@@ -267,7 +267,7 @@
     // ================= PENGATURAN MUSIK LATAR (BGM) & SFX =================
     const bgmAudio = document.getElementById('bgmAudio');
     const btnBgm = document.getElementById('btnBgm');
-    bgmAudio.volume = 0.28; // Volume lembut 28%
+    bgmAudio.volume = 0.28;
     let bgmEnabled = true;
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -428,10 +428,16 @@
     const doorSprites = [];
     let doorOk = 0, errMsg = '';
     doorFiles.forEach((f, idx) => {
+      const cap = f.charAt(0).toUpperCase() + f.slice(1);
       doorSprites[idx] = loadImg(
-        [f + '.png', f + '.PNG', f + '.png.PNG'],
+        [
+          f + '.png', f + '.PNG', f + '.png.PNG',
+          cap + '.png', cap + '.PNG',
+          f + '.jpeg', f + '.jpg', f + '.JPEG', f + '.JPG',
+          f, cap
+        ],
         () => { doorOk++; },
-        () => { errMsg = f + ' error'; }
+        () => { if (!errMsg) errMsg = 'File ' + f + ' tidak ditemukan di repo'; }
       );
     });
 
@@ -491,7 +497,6 @@
       idleInterval: 420
     };
 
-    // Urutan cutscene masuk: 'wait_open' -> 'opening' -> 'walking_out' -> 'closing' -> 'done'
     let entrancePhase = 'wait_open';
     let phaseTimer = 0;
 
@@ -791,7 +796,6 @@
         }
       });
 
-      // Gambar pintu Entrance di atas dinding sebelum karakter
       if (doorsReady) {
         const dImg = doorSprites[entranceDoor.frame];
         ctx.drawImage(
@@ -803,7 +807,6 @@
         );
       }
 
-      // Karakter tampil begitu pintu selesai terbuka ('walking_out' ke atas)
       const showPlayer = charReady && (entrancePhase === 'walking_out' || entrancePhase === 'closing' || entrancePhase === 'done');
       if (showPlayer) {
         let enterScale = 1;
