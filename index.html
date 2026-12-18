@@ -388,6 +388,18 @@
     const idle1 = loadImg(['idle.png', 'idle.PNG'], function () { idle1Ok = true; });
     const idle2 = loadImg(['idle2.png', 'idle2.PNG'], function () { idle2Ok = true; });
 
+    // ================= ASET IDLE BELAKANG (bdle1 & bdle2) =================
+    let bdle1Ok = false, bdle2Ok = false;
+    const bdle1 = loadImg(
+      ['bdle1.png', 'bdle1.PNG', 'bdle1.png.PNG', 'Bdle1.png', 'Bdle1.PNG', 'BDLE1.PNG', 'bdle1'],
+      function () { bdle1Ok = true; }
+    );
+    const bdle2 = loadImg(
+      ['bdle2.png', 'bdle2.PNG', 'bdle2.png.PNG', 'Bdle2.png', 'Bdle2.PNG', 'BDLE2.PNG', 'bdle2'],
+      function () { bdle2Ok = true; }
+    );
+    // =====================================================================
+
     const zones = [
       { id: 'entrance', name: 'ENTRANCE', x: 23, w: 300, color: '#86efac', interactive: false },
       { id: 'reception', name: 'RECEPTION', x: 391, w: 280, color: '#fde047', interactive: true, title: 'RECEPTION - LIBRARIAN', text: 'Selamat datang di COOLLABORAZINE! Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library.' },
@@ -412,9 +424,11 @@
 
     const player = {
       x: 173, startY: 288, y: 288, targetY: 370, enterSpeed: 62, size: 330,
-      facingRight: true, frame: 0, timer: 0, interval: 115,
+      facingRight: true, facingBack: false,
+      frame: 0, timer: 0, interval: 115,
       frontFrame: 0, frontTimer: 0, frontInterval: 190,
-      idleFrame: 0, idleTimer: 0, idleInterval: 420
+      idleFrame: 0, idleTimer: 0, idleInterval: 420,
+      bdleFrame: 0, bdleTimer: 0, bdleInterval: 333 // 3 fps (1000 / 3 ms)
     };
 
     let entrancePhase = 'loading';
@@ -428,6 +442,9 @@
       if (entrancePhase !== 'done' || pbOpen) return;
       if (dialog) { dialog = null; return; }
       if (activeZone && activeZone.interactive) {
+        player.facingBack = true;
+        player.bdleFrame = 0;
+        player.bdleTimer = 0;
         if (activeZone.action === 'photobox') openPhotobox();
         else dialog = { title: activeZone.title, text: activeZone.text };
       }
@@ -587,9 +604,10 @@
       return null;
     }
 
-    function getPlayerSprite(moving, idles) {
+    function getPlayerSprite(moving, idles, bdles) {
       if (entrancePhase === 'walking_out' && frontLoaded[player.frontFrame]) return frontSprites[player.frontFrame];
       if (moving && walkLoaded[player.frame]) return walkSprites[player.frame];
+      if (entrancePhase === 'done' && player.facingBack && bdles.length > 0) return bdles[player.bdleFrame % bdles.length];
       if (idles.length > 0) return idles[player.idleFrame % idles.length];
       return null;
     }
@@ -620,6 +638,10 @@
       const idles = [];
       if (idle1Ok) idles.push(idle1);
       if (idle2Ok) idles.push(idle2);
+
+      const bdles = [];
+      if (bdle1Ok) bdles.push(bdle1);
+      if (bdle2Ok) bdles.push(bdle2);
 
       const charReady = walkOk === 4 && idle1Ok && frontOk === 4;
       const doorsReady = doorOk === 4;
@@ -670,8 +692,8 @@
         }
       } else if (!dialog && !pbOpen) {
         const step = walkSpeedPerSec * (dt / 1000);
-        if (keys.left) { player.x -= step; player.facingRight = false; moving = true; }
-        if (keys.right) { player.x += step; player.facingRight = true; moving = true; }
+        if (keys.left) { player.x -= step; player.facingRight = false; player.facingBack = false; moving = true; }
+        if (keys.right) { player.x += step; player.facingRight = true; player.facingBack = false; moving = true; }
       }
 
       if (player.x < 85) player.x = 85;
@@ -679,11 +701,22 @@
 
       if (entrancePhase === 'closing' || entrancePhase === 'done') {
         if (moving) {
-          player.idleFrame = 0; player.idleTimer = 0; player.timer += dt;
+          player.idleFrame = 0; player.idleTimer = 0;
+          player.bdleFrame = 0; player.bdleTimer = 0;
+          player.timer += dt;
           if (player.timer >= player.interval) {
             player.frame = (player.frame + 1) % 4;
             player.timer = 0;
             if (player.frame === 1 || player.frame === 3) playStepSfx(player.frame === 3);
+          }
+        } else if (player.facingBack && bdles.length > 0) {
+          player.frame = 0; player.timer = 0;
+          if (bdles.length > 1) {
+            player.bdleTimer += dt;
+            if (player.bdleTimer >= player.bdleInterval) {
+              player.bdleFrame = (player.bdleFrame + 1) % bdles.length;
+              player.bdleTimer -= player.bdleInterval;
+            }
           }
         } else {
           player.frame = 0; player.timer = 0;
@@ -773,11 +806,12 @@
         ctx.ellipse(player.x, player.y + half - 24 * enterScale, 62 * enterScale, 15 * enterScale, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        const pImg = getPlayerSprite(moving, idles);
+        const pImg = getPlayerSprite(moving, idles, bdles);
         if (pImg) {
           ctx.save();
           ctx.translate(player.x, player.y);
-          if (entrancePhase === 'done' && player.facingRight) ctx.scale(-1, 1);
+          const isBack = entrancePhase === 'done' && player.facingBack && bdles.length > 0;
+          if (entrancePhase === 'done' && !isBack && player.facingRight) ctx.scale(-1, 1);
           ctx.drawImage(pImg, -half, -half, drawSize, drawSize);
           ctx.restore();
         }
