@@ -389,7 +389,7 @@
     const idle2 = loadImg(['idle2.png', 'idle2.PNG'], function () { idle2Ok = true; });
 
     const zones = [
-      { id: 'entrance', name: 'ENTRANCE', x: 10, w: 300, color: '#86efac', interactive: false },
+      { id: 'entrance', name: 'ENTRANCE', x: 20, w: 300, color: '#86efac', interactive: false },
       { id: 'reception', name: 'RECEPTION', x: 450, w: 280, color: '#fde047', interactive: true, title: 'RECEPTION - LIBRARIAN', text: 'Selamat datang di COOLLABORAZINE! Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library.' },
       { id: 'campaign', name: 'CAMPAIGN', x: 740, w: 260, color: '#c4b5fd', interactive: true, title: 'CAMPAIGN BOARD', text: 'Info Open Submission aktif & arsip campaign edisi sebelumnya tampil di papan ini.' },
       { id: 'dressroom', name: 'DRESS ROOM', x: 1060, w: 260, color: '#93c5fd', interactive: true, title: 'DRESS ROOM', text: 'Pintu ruang ganti! Peserta campaign dengan privilege bisa mengganti outfit di sini.' },
@@ -397,23 +397,23 @@
       { id: 'library', name: 'LIBRARY', x: 1700, w: 300, color: '#fca5a5', interactive: true, title: 'LIBRARY ENTRANCE', text: 'Pintu utama menuju ruang koleksi zine COOLLABORAZINE.' }
     ];
 
-    // Pintu digeser lebih ke kiri (x: 160)
-    const entranceDoor = { x: 160, y: -15, size: 480, frame: 0, timer: 0, openInterval: 145, closeInterval: 135 };
+    // Pintu digeser 10 px ke kanan (x: 160 -> 170)
+    const entranceDoor = { x: 170, y: -15, size: 480, frame: 0, timer: 0, openInterval: 145, closeInterval: 135 };
 
-    // Meja receptionist diperbesar (height: 410) & patokan bawah turun 15 px (440 -> 455)
+    // Meja receptionist diperbesar (height: 410 -> 460) & patokan bawah turun 6 px (455 -> 461)
     const receptionDesk = {
       x: 590,
-      bottomY: 455,
-      height: 410,
+      bottomY: 461,
+      height: 460,
       frame: 0,
       timer: 0,
       idleDelay: 2000,
       blinkInterval: 110
     };
 
-    // Posisi awal karakter mengikuti pusat pintu (x: 160)
+    // Posisi awal karakter mengikuti pusat pintu (x: 160 -> 170)
     const player = {
-      x: 160, startY: 288, y: 288, targetY: 370, enterSpeed: 62, size: 330,
+      x: 170, startY: 288, y: 288, targetY: 370, enterSpeed: 62, size: 330,
       facingRight: true, frame: 0, timer: 0, interval: 115,
       frontFrame: 0, frontTimer: 0, frontInterval: 190,
       idleFrame: 0, idleTimer: 0, idleInterval: 420
@@ -744,7 +744,7 @@
           ctx.fillStyle = cur ? '#fbbf24' : 'rgba(255,255,255,0.55)';
           ctx.font = 'bold 16px Courier New';
           ctx.textAlign = 'center';
-          ctx.fillText(z.action === 'photobox' ? '[CAM]' : '[!]', z.x + z.w / 2, (hideBox ? 68 : 154) + b);
+          ctx.fillText(z.action === 'photobox' ? '[CAM]' : '[!]', z.x + z.w / 2, (hideBox ? 54 : 154) + b);
         }
       });
 
