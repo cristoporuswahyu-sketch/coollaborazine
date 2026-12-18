@@ -445,17 +445,17 @@
     const player = {
       x: 173, startY: 288, y: 288, targetY: 370, enterSpeed: 62, size: 330,
       // Pengaturan jalan mendekat saat interaksi (bisa diatur per zona via interactY/interactScale)
-      interactY: 356,        // lebih kecil = naik lebih tinggi mendekati objek
-      interactScale: 0.90,   // 0.90 = mengecil 10% agar terasa sedikit menjauh dari kamera
-      interactDuration: 560, // durasi jalan naik (4 frame x 140 ms)
-      returnDuration: 460,   // durasi turun balik ke jalur jalan saat tekan KIRI/KANAN
+      interactY: 338,        // naik 18 px lagi dari 356 (telapak kaki di y ~459)
+      interactScale: 0.86,   // mengecil 14% agar terasa lebih menjauh dari kamera
+      interactDuration: 640, // durasi jalan naik (4 frame x 160 ms)
+      returnDuration: 520,   // durasi turun balik ke jalur jalan (4 frame x 130 ms)
       scale: 1,
       facingRight: true, facingBack: false, atInteractSpot: false,
       frame: 0, timer: 0, interval: 115,
       frontFrame: 0, frontTimer: 0, frontInterval: 190,
       idleFrame: 0, idleTimer: 0, idleInterval: 420,
       bdleFrame: 0, bdleTimer: 0, bdleInterval: 333, // 3 fps (1000 / 3 ms)
-      backFrame: 0, backTimer: 0, backInterval: 140
+      backFrame: 0, backTimer: 0, backInterval: 160
     };
 
     let entrancePhase = 'loading';
@@ -778,9 +778,9 @@
         player.scale = 1 + (returnStartScale - 1) * interactProgress;
 
         player.frontTimer += dt;
-        if (player.frontTimer >= 115) {
+        if (player.frontTimer >= 130) {
           player.frontFrame = (player.frontFrame + 1) % 4;
-          player.frontTimer -= 115;
+          player.frontTimer -= 130;
           if (player.frontFrame === 1 || player.frontFrame === 3) playStepSfx(player.frontFrame === 3);
         }
 
