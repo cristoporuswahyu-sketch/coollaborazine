@@ -349,6 +349,27 @@
       );
     });
 
+    // ================= ASET MEJA RECEPTIONIST (rec1, rec2, rec3) =================
+    const recSprites = [];
+    const recLoaded = [false, false, false];
+    let recOk = 0;
+    ['rec1', 'rec2', 'rec3'].forEach(function (f, idx) {
+      const cap = f.charAt(0).toUpperCase() + f.slice(1);
+      const num = idx + 1;
+      recSprites[idx] = loadImg(
+        [
+          f + '.png', f + '.PNG', f + '.png.PNG', f + '.PNG.PNG',
+          cap + '.png', cap + '.PNG',
+          'rec ' + num + '.png', 'rec ' + num + '.PNG',
+          f.toUpperCase() + '.png', f.toUpperCase() + '.PNG',
+          f, cap
+        ],
+        function () { recLoaded[idx] = true; recOk++; },
+        function () { if (!errMsg) errMsg = 'File ' + f + ' tidak ditemukan'; }
+      );
+    });
+    // ===========================================================================
+
     const walkSprites = [];
     const walkLoaded = [false, false, false, false];
     let walkOk = 0;
@@ -369,7 +390,7 @@
 
     const zones = [
       { id: 'entrance', name: 'ENTRANCE', x: 60, w: 300, color: '#86efac', interactive: false },
-      { id: 'reception', name: 'RECEPTION', x: 420, w: 260, color: '#fde047', interactive: true, title: 'RECEPTION - LIBRARIAN', text: 'Selamat datang di COOLLABORAZINE! Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library.' },
+      { id: 'reception', name: 'RECEPTION', x: 450, w: 280, color: '#fde047', interactive: true, title: 'RECEPTION - LIBRARIAN', text: 'Selamat datang di COOLLABORAZINE! Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library.' },
       { id: 'campaign', name: 'CAMPAIGN', x: 740, w: 260, color: '#c4b5fd', interactive: true, title: 'CAMPAIGN BOARD', text: 'Info Open Submission aktif & arsip campaign edisi sebelumnya tampil di papan ini.' },
       { id: 'dressroom', name: 'DRESS ROOM', x: 1060, w: 260, color: '#93c5fd', interactive: true, title: 'DRESS ROOM', text: 'Pintu ruang ganti! Peserta campaign dengan privilege bisa mengganti outfit di sini.' },
       { id: 'photobox', name: 'PHOTOBOX', x: 1380, w: 260, color: '#f472b6', interactive: true, action: 'photobox' },
@@ -377,6 +398,18 @@
     ];
 
     const entranceDoor = { x: 215, y: -15, size: 480, frame: 0, timer: 0, openInterval: 145, closeInterval: 135 };
+
+    // Posisi & timer kedip receptionist (rec1 diam 2000ms -> rec2 -> rec3 -> kembali ke rec1)
+    const receptionDesk = {
+      x: 590,
+      y: 120,
+      height: 320,
+      frame: 0,
+      timer: 0,
+      idleDelay: 2000,
+      blinkInterval: 110
+    };
+
     const player = {
       x: 215, startY: 288, y: 288, targetY: 370, enterSpeed: 62, size: 330,
       facingRight: true, frame: 0, timer: 0, interval: 115,
@@ -547,6 +580,13 @@
       return null;
     }
 
+    function getRecSprite() {
+      if (recLoaded[receptionDesk.frame]) return recSprites[receptionDesk.frame];
+      if (recLoaded[0]) return recSprites[0];
+      for (let i = 0; i < 3; i++) { if (recLoaded[i]) return recSprites[i]; }
+      return null;
+    }
+
     function getPlayerSprite(moving, idles) {
       if (entrancePhase === 'walking_out' && frontLoaded[player.frontFrame]) return frontSprites[player.frontFrame];
       if (moving && walkLoaded[player.frame]) return walkSprites[player.frame];
@@ -562,6 +602,20 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.imageSmoothingEnabled = false;
+
+      // Update kedip receptionist setiap 2 detik: rec1 -> rec2 -> rec3 -> rec1
+      if (recOk > 0) {
+        receptionDesk.timer += dt;
+        if (receptionDesk.frame === 0) {
+          if (receptionDesk.timer >= receptionDesk.idleDelay) {
+            receptionDesk.timer = 0;
+            receptionDesk.frame = 1;
+          }
+        } else if (receptionDesk.timer >= receptionDesk.blinkInterval) {
+          receptionDesk.timer = 0;
+          receptionDesk.frame = receptionDesk.frame === 1 ? 2 : 0;
+        }
+      }
 
       const idles = [];
       if (idle1Ok) idles.push(idle1);
@@ -667,29 +721,41 @@
       zones.forEach(function (z) {
         if (z.id === 'entrance' && doorOk > 0) return;
         const cur = activeZone && activeZone.id === z.id;
-        ctx.save();
-        ctx.setLineDash([8, 6]);
-        ctx.strokeStyle = cur ? z.color : 'rgba(255,255,255,0.22)';
-        ctx.lineWidth = cur ? 3 : 1.5;
-        ctx.strokeRect(z.x, 120, z.w, WALL_HEIGHT - 120);
-        ctx.restore();
+        const hideBox = z.id === 'reception' && recOk > 0;
+        if (!hideBox) {
+          ctx.save();
+          ctx.setLineDash([8, 6]);
+          ctx.strokeStyle = cur ? z.color : 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = cur ? 3 : 1.5;
+          ctx.strokeRect(z.x, 120, z.w, WALL_HEIGHT - 120);
+          ctx.restore();
 
-        ctx.fillStyle = cur ? z.color : 'rgba(15,23,42,0.72)';
-        ctx.fillRect(z.x + 18, 90, z.w - 36, 24);
-        ctx.fillStyle = cur ? '#111827' : '#e5e7eb';
-        ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'center';
-        ctx.fillText(z.name, z.x + z.w / 2, 106);
+          ctx.fillStyle = cur ? z.color : 'rgba(15,23,42,0.72)';
+          ctx.fillRect(z.x + 18, 90, z.w - 36, 24);
+          ctx.fillStyle = cur ? '#111827' : '#e5e7eb';
+          ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'center';
+          ctx.fillText(z.name, z.x + z.w / 2, 106);
+        }
 
         if (z.interactive) {
           const b = Math.sin(t / 220) * 4;
           ctx.fillStyle = cur ? '#fbbf24' : 'rgba(255,255,255,0.55)';
           ctx.font = 'bold 16px Courier New';
-          ctx.fillText(z.action === 'photobox' ? '[CAM]' : '[!]', z.x + z.w / 2, 154 + b);
+          ctx.textAlign = 'center';
+          ctx.fillText(z.action === 'photobox' ? '[CAM]' : '[!]', z.x + z.w / 2, (hideBox ? 112 : 154) + b);
         }
       });
 
       const dImg = getDoorSprite();
       if (dImg) ctx.drawImage(dImg, entranceDoor.x - entranceDoor.size / 2, entranceDoor.y, entranceDoor.size, entranceDoor.size);
+
+      const rImg = getRecSprite();
+      if (rImg) {
+        const rRatio = rImg.naturalHeight ? (rImg.naturalWidth / rImg.naturalHeight) : 1;
+        const rH = receptionDesk.height;
+        const rW = rH * rRatio;
+        ctx.drawImage(rImg, receptionDesk.x - rW / 2, receptionDesk.y, rW, rH);
+      }
 
       if (entrancePhase === 'walking_out' || entrancePhase === 'closing' || entrancePhase === 'done') {
         let enterScale = 1;
