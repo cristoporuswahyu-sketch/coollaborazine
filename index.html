@@ -390,7 +390,7 @@
 
     const zones = [
       { id: 'entrance', name: 'ENTRANCE', x: 23, w: 300, color: '#86efac', interactive: false },
-      { id: 'reception', name: 'RECEPTION', x: 408, w: 280, color: '#fde047', interactive: true, title: 'RECEPTION - LIBRARIAN', text: 'Selamat datang di COOLLABORAZINE! Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library.' },
+      { id: 'reception', name: 'RECEPTION', x: 398, w: 280, color: '#fde047', interactive: true, title: 'RECEPTION - LIBRARIAN', text: 'Selamat datang di COOLLABORAZINE! Jelajahi Lobby, mampir ke Photobox, lalu masuk ke Library.' },
       { id: 'campaign', name: 'CAMPAIGN', x: 740, w: 260, color: '#c4b5fd', interactive: true, title: 'CAMPAIGN BOARD', text: 'Info Open Submission aktif & arsip campaign edisi sebelumnya tampil di papan ini.' },
       { id: 'dressroom', name: 'DRESS ROOM', x: 1060, w: 260, color: '#93c5fd', interactive: true, title: 'DRESS ROOM', text: 'Pintu ruang ganti! Peserta campaign dengan privilege bisa mengganti outfit di sini.' },
       { id: 'photobox', name: 'PHOTOBOX', x: 1380, w: 260, color: '#f472b6', interactive: true, action: 'photobox' },
@@ -399,9 +399,9 @@
 
     const entranceDoor = { x: 173, y: -15, size: 480, frame: 0, timer: 0, openInterval: 145, closeInterval: 135 };
 
-    // Meja receptionist geser kiri 7 px (x: 555 -> 548), tinggi naik 6 px (height: 430 -> 436), bottomY tetap 475
+    // Meja receptionist geser kiri 10 px (x: 548 -> 538), bottomY tetap 475, tinggi tetap 436
     const receptionDesk = {
-      x: 548,
+      x: 538,
       bottomY: 475,
       height: 436,
       frame: 0,
