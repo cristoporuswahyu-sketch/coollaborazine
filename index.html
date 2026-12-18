@@ -384,6 +384,26 @@
       frontSprites[idx] = loadImg([f, f.toUpperCase()], function () { frontLoaded[idx] = true; frontOk++; });
     });
 
+    // ================= ASET JALAN BELAKANG (back1 - back4) =================
+    const backSprites = [];
+    const backLoaded = [false, false, false, false];
+    let backOk = 0;
+    ['back1', 'back2', 'back3', 'back4'].forEach(function (f, idx) {
+      const cap = f.charAt(0).toUpperCase() + f.slice(1);
+      const num = idx + 1;
+      backSprites[idx] = loadImg(
+        [
+          f + '.png', f + '.PNG', f + '.png.PNG', f + '.PNG.PNG',
+          cap + '.png', cap + '.PNG',
+          'back ' + num + '.png', 'back ' + num + '.PNG',
+          f.toUpperCase() + '.png', f.toUpperCase() + '.PNG',
+          f, cap
+        ],
+        function () { backLoaded[idx] = true; backOk++; }
+      );
+    });
+    // =======================================================================
+
     let idle1Ok = false, idle2Ok = false;
     const idle1 = loadImg(['idle.png', 'idle.PNG'], function () { idle1Ok = true; });
     const idle2 = loadImg(['idle2.png', 'idle2.PNG'], function () { idle2Ok = true; });
@@ -424,29 +444,57 @@
 
     const player = {
       x: 173, startY: 288, y: 288, targetY: 370, enterSpeed: 62, size: 330,
-      facingRight: true, facingBack: false,
+      // Pengaturan jalan mendekat saat interaksi (bisa diatur per zona via interactY/interactScale)
+      interactY: 356,        // lebih kecil = naik lebih tinggi mendekati objek
+      interactScale: 0.90,   // 0.90 = mengecil 10% agar terasa sedikit menjauh dari kamera
+      interactDuration: 560, // durasi jalan naik (4 frame x 140 ms)
+      returnDuration: 460,   // durasi turun balik ke jalur jalan saat tekan KIRI/KANAN
+      scale: 1,
+      facingRight: true, facingBack: false, atInteractSpot: false,
       frame: 0, timer: 0, interval: 115,
       frontFrame: 0, frontTimer: 0, frontInterval: 190,
       idleFrame: 0, idleTimer: 0, idleInterval: 420,
-      bdleFrame: 0, bdleTimer: 0, bdleInterval: 333 // 3 fps (1000 / 3 ms)
+      bdleFrame: 0, bdleTimer: 0, bdleInterval: 333, // 3 fps (1000 / 3 ms)
+      backFrame: 0, backTimer: 0, backInterval: 140
     };
 
     let entrancePhase = 'loading';
+    let interactionPhase = 'none'; // 'none' | 'approaching' | 'returning'
+    let interactProgress = 0;
+    let returnStartY = player.targetY;
+    let returnStartScale = 1;
+    let pendingZone = null;
+    let pendingReturnDir = null;
+
     let phaseTimer = 0;
     let loadWaitTimer = 0;
     let camX = 0, activeZone = null, dialog = null, pbOpen = false;
     const keys = { left: false, right: false };
 
+    function openZoneAction(zone) {
+      if (!zone) return;
+      player.facingBack = true;
+      player.bdleFrame = 0;
+      player.bdleTimer = 0;
+      if (zone.action === 'photobox') openPhotobox();
+      else dialog = { title: zone.title, text: zone.text };
+    }
+
     function interact() {
       tryPlayAudio();
-      if (entrancePhase !== 'done' || pbOpen) return;
+      if (entrancePhase !== 'done' || pbOpen || interactionPhase !== 'none') return;
       if (dialog) { dialog = null; return; }
       if (activeZone && activeZone.interactive) {
-        player.facingBack = true;
-        player.bdleFrame = 0;
-        player.bdleTimer = 0;
-        if (activeZone.action === 'photobox') openPhotobox();
-        else dialog = { title: activeZone.title, text: activeZone.text };
+        if (player.atInteractSpot) {
+          openZoneAction(activeZone);
+        } else {
+          keys.left = keys.right = false;
+          pendingZone = activeZone;
+          interactionPhase = 'approaching';
+          interactProgress = 0;
+          player.backFrame = 0;
+          player.backTimer = 0;
+        }
       }
     }
 
@@ -605,7 +653,14 @@
     }
 
     function getPlayerSprite(moving, idles, bdles) {
-      if (entrancePhase === 'walking_out' && frontLoaded[player.frontFrame]) return frontSprites[player.frontFrame];
+      if ((entrancePhase === 'walking_out' || interactionPhase === 'returning') && frontLoaded[player.frontFrame]) {
+        return frontSprites[player.frontFrame];
+      }
+      if (interactionPhase === 'approaching') {
+        if (backLoaded[player.backFrame]) return backSprites[player.backFrame];
+        for (let i = 0; i < 4; i++) { if (backLoaded[i]) return backSprites[i]; }
+        if (bdles.length > 0) return bdles[0];
+      }
       if (moving && walkLoaded[player.frame]) return walkSprites[player.frame];
       if (entrancePhase === 'done' && player.facingBack && bdles.length > 0) return bdles[player.bdleFrame % bdles.length];
       if (idles.length > 0) return idles[player.idleFrame % idles.length];
@@ -690,16 +745,77 @@
           if (entranceDoor.frame > 0) entranceDoor.frame--;
           else { entrancePhase = 'done'; player.facingRight = true; }
         }
+      } else if (interactionPhase === 'approaching') {
+        interactProgress += dt / player.interactDuration;
+        if (interactProgress >= 1) interactProgress = 1;
+
+        const goalY = (pendingZone && typeof pendingZone.interactY === 'number') ? pendingZone.interactY : player.interactY;
+        const goalScale = (pendingZone && typeof pendingZone.interactScale === 'number') ? pendingZone.interactScale : player.interactScale;
+        player.y = player.targetY + (goalY - player.targetY) * interactProgress;
+        player.scale = 1 + (goalScale - 1) * interactProgress;
+
+        player.backTimer += dt;
+        if (player.backTimer >= player.backInterval) {
+          player.backFrame = (player.backFrame + 1) % 4;
+          player.backTimer -= player.backInterval;
+          if (player.backFrame === 1 || player.backFrame === 3) playStepSfx(player.backFrame === 3);
+        }
+
+        if (interactProgress >= 1) {
+          interactionPhase = 'none';
+          player.atInteractSpot = true;
+          player.backFrame = 0;
+          player.backTimer = 0;
+          const targetZone = pendingZone;
+          pendingZone = null;
+          openZoneAction(targetZone);
+        }
+      } else if (interactionPhase === 'returning') {
+        interactProgress -= dt / player.returnDuration;
+        if (interactProgress <= 0) interactProgress = 0;
+
+        player.y = player.targetY + (returnStartY - player.targetY) * interactProgress;
+        player.scale = 1 + (returnStartScale - 1) * interactProgress;
+
+        player.frontTimer += dt;
+        if (player.frontTimer >= 115) {
+          player.frontFrame = (player.frontFrame + 1) % 4;
+          player.frontTimer -= 115;
+          if (player.frontFrame === 1 || player.frontFrame === 3) playStepSfx(player.frontFrame === 3);
+        }
+
+        if (interactProgress <= 0) {
+          interactionPhase = 'none';
+          player.atInteractSpot = false;
+          player.y = player.targetY;
+          player.scale = 1;
+          player.frontFrame = 0;
+          player.frontTimer = 0;
+          if (pendingReturnDir === 'left') player.facingRight = false;
+          else if (pendingReturnDir === 'right') player.facingRight = true;
+          pendingReturnDir = null;
+        }
       } else if (!dialog && !pbOpen) {
-        const step = walkSpeedPerSec * (dt / 1000);
-        if (keys.left) { player.x -= step; player.facingRight = false; player.facingBack = false; moving = true; }
-        if (keys.right) { player.x += step; player.facingRight = true; player.facingBack = false; moving = true; }
+        if (player.atInteractSpot && (keys.left || keys.right)) {
+          pendingReturnDir = keys.left ? 'left' : 'right';
+          interactionPhase = 'returning';
+          player.frontFrame = 0;
+          player.frontTimer = 0;
+          player.facingBack = false;
+          returnStartY = player.y;
+          returnStartScale = player.scale;
+          interactProgress = 1;
+        } else {
+          const step = walkSpeedPerSec * (dt / 1000);
+          if (keys.left) { player.x -= step; player.facingRight = false; player.facingBack = false; moving = true; }
+          if (keys.right) { player.x += step; player.facingRight = true; player.facingBack = false; moving = true; }
+        }
       }
 
       if (player.x < 85) player.x = 85;
       if (player.x > WORLD_WIDTH - 85) player.x = WORLD_WIDTH - 85;
 
-      if (entrancePhase === 'closing' || entrancePhase === 'done') {
+      if ((entrancePhase === 'closing' || entrancePhase === 'done') && interactionPhase === 'none') {
         if (moving) {
           player.idleFrame = 0; player.idleTimer = 0;
           player.bdleFrame = 0; player.bdleTimer = 0;
@@ -732,6 +848,8 @@
 
       activeZone = zones.find(function (z) { return player.x >= z.x && player.x <= z.x + z.w; }) || null;
       if (entrancePhase !== 'done') { btnAction.textContent = 'MASUK...'; btnAction.classList.remove('ready'); }
+      else if (interactionPhase === 'approaching') { btnAction.textContent = 'MENDEKAT...'; btnAction.classList.remove('ready'); }
+      else if (interactionPhase === 'returning') { btnAction.textContent = 'KEMBALI...'; btnAction.classList.remove('ready'); }
       else if (dialog) { btnAction.textContent = 'TUTUP [X]'; btnAction.classList.add('ready'); }
       else if (activeZone && activeZone.interactive) {
         btnAction.textContent = activeZone.action === 'photobox' ? 'PHOTOBOX' : 'CEK ' + activeZone.name;
@@ -793,25 +911,28 @@
       }
 
       if (entrancePhase === 'walking_out' || entrancePhase === 'closing' || entrancePhase === 'done') {
-        let enterScale = 1;
+        let drawScale = player.scale;
         if (entrancePhase === 'walking_out') {
           const p = Math.max(0, Math.min(1, (player.y - player.startY) / (player.targetY - player.startY)));
-          enterScale = 0.85 + 0.15 * p;
+          drawScale = 0.85 + 0.15 * p;
         }
-        const drawSize = player.size * enterScale;
+        const drawSize = player.size * drawScale;
         const half = drawSize / 2;
 
         ctx.fillStyle = 'rgba(0,0,0,0.32)';
         ctx.beginPath();
-        ctx.ellipse(player.x, player.y + half - 24 * enterScale, 62 * enterScale, 15 * enterScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(player.x, player.y + half - 24 * drawScale, 62 * drawScale, 15 * drawScale, 0, 0, Math.PI * 2);
         ctx.fill();
 
         const pImg = getPlayerSprite(moving, idles, bdles);
         if (pImg) {
           ctx.save();
           ctx.translate(player.x, player.y);
-          const isBack = entrancePhase === 'done' && player.facingBack && bdles.length > 0;
-          if (entrancePhase === 'done' && !isBack && player.facingRight) ctx.scale(-1, 1);
+          const isBackOrFront =
+            interactionPhase === 'approaching' ||
+            interactionPhase === 'returning' ||
+            (player.facingBack && bdles.length > 0);
+          if (entrancePhase === 'done' && !isBackOrFront && player.facingRight) ctx.scale(-1, 1);
           ctx.drawImage(pImg, -half, -half, drawSize, drawSize);
           ctx.restore();
         }
