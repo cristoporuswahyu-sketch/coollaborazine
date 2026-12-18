@@ -243,33 +243,99 @@
     bgmAudio.volume = 0.28;
     let bgmEnabled = true;
 
+    const STEP_VOLUME = 0.30; // Atur volume langkah kaki di sini (misal 0.18 lebih pelan, 0.42 lebih keras)
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let sfxCtx = null;
+    let noiseBuffer = null;
+    let audioUnlocked = false;
+
+    function ensureAudioSession() {
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (e) {}
+    }
+
     function getAc() {
       if (!AudioCtx) return null;
-      if (!sfxCtx) sfxCtx = new AudioCtx();
+      ensureAudioSession();
+      if (!sfxCtx) {
+        sfxCtx = new AudioCtx();
+        const len = Math.floor(sfxCtx.sampleRate * 0.08);
+        noiseBuffer = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
       if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(function () {});
       return sfxCtx;
+    }
+
+    function unlockAudio() {
+      const ac = getAc();
+      if (!ac || audioUnlocked) return;
+      try {
+        if (ac.state === 'suspended') ac.resume().catch(function () {});
+        const buf = ac.createBuffer(1, 1, ac.sampleRate);
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        src.connect(ac.destination);
+        src.start(0);
+        if (ac.state === 'running') audioUnlocked = true;
+      } catch (e) {}
+    }
+
+    function triggerStepSound(ac, second) {
+      const now = ac.currentTime;
+      const p = second ? 1.09 : 0.96;
+
+      // Layer 1: "duk" mid-low agar terdengar jelas di speaker kecil (240 Hz -> 95 Hz)
+      const osc = ac.createOscillator();
+      const oscGain = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240 * p, now);
+      osc.frequency.exponentialRampToValueAtTime(95 * p, now + 0.055);
+      oscGain.gain.setValueAtTime(0.0001, now);
+      oscGain.gain.linearRampToValueAtTime(STEP_VOLUME * 0.85, now + 0.005);
+      oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+      osc.connect(oscGain);
+      oscGain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+
+      // Layer 2: "tap" noise terfilter (~1100 Hz) agar tembus di atas BGM
+      if (noiseBuffer) {
+        const noise = ac.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100 * p, now);
+        filter.Q.setValueAtTime(2.2, now);
+        const nGain = ac.createGain();
+        nGain.gain.setValueAtTime(0.0001, now);
+        nGain.gain.linearRampToValueAtTime(STEP_VOLUME * 1.15, now + 0.004);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ac.destination);
+        noise.start(now);
+        noise.stop(now + 0.055);
+      }
     }
 
     function playStepSfx(second) {
       try {
         const ac = getAc();
-        if (!ac || ac.state !== 'running') return;
-        const now = ac.currentTime;
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        const p = second ? 1.08 : 1.0;
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(125 * p, now);
-        osc.frequency.exponentialRampToValueAtTime(52 * p, now + 0.045);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.065, now + 0.006);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
-        osc.connect(g);
-        g.connect(ac.destination);
-        osc.start(now);
-        osc.stop(now + 0.055);
+        if (!ac) return;
+        if (ac.state !== 'running') {
+          if (entrancePhase === 'done') {
+            ac.resume().then(function () {
+              if (ac.state === 'running') triggerStepSound(ac, second);
+            }).catch(function () {});
+          }
+          return;
+        }
+        triggerStepSound(ac, second);
       } catch (e) {}
     }
 
@@ -294,19 +360,19 @@
     }
 
     function tryPlayAudio() {
-      getAc();
+      unlockAudio();
       if (bgmEnabled && bgmAudio.paused) bgmAudio.play().catch(function () {});
     }
 
-    ['touchstart', 'pointerdown', 'keydown'].forEach(function (ev) {
+    ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'click', 'keydown'].forEach(function (ev) {
       document.addEventListener(ev, function (e) {
-        getAc();
+        unlockAudio();
         if (e.target !== btnBgm) tryPlayAudio();
       }, { passive: true });
     });
 
     btnBgm.onclick = function () {
-      getAc();
+      unlockAudio();
       bgmEnabled = !bgmEnabled;
       btnBgm.textContent = bgmEnabled ? 'BGM: ON' : 'BGM: OFF';
       btnBgm.classList.toggle('on', bgmEnabled);
