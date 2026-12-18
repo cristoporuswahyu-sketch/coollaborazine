@@ -443,9 +443,9 @@
     };
 
     const player = {
-      x: 173, startY: 288, y: 288, targetY: 370, enterSpeed: 62, size: 330,
+      x: 173, startY: 288, y: 288, targetY: 370, enterSpeed: 62, enterStartScale: 0.72, size: 330,
       // Pengaturan jalan mendekat saat interaksi (bisa diatur per zona via interactY/interactScale)
-      interactY: 338,        // naik 18 px lagi dari 356 (telapak kaki di y ~459)
+      interactY: 338,        // posisi berhenti di depan objek (telapak kaki ~459)
       interactScale: 0.86,   // mengecil 14% agar terasa lebih menjauh dari kamera
       interactDuration: 640, // durasi jalan naik (4 frame x 160 ms)
       returnDuration: 520,   // durasi turun balik ke jalur jalan (4 frame x 130 ms)
@@ -854,121 +854,4 @@
       else if (activeZone && activeZone.interactive) {
         btnAction.textContent = activeZone.action === 'photobox' ? 'PHOTOBOX' : 'CEK ' + activeZone.name;
         btnAction.classList.add('ready');
-      } else { btnAction.textContent = 'INTERAKSI'; btnAction.classList.remove('ready'); }
-
-      const maxCam = Math.max(0, WORLD_WIDTH - canvas.width);
-      const target = Math.max(0, Math.min(maxCam, player.x - canvas.width / 2));
-      camX += (target - camX) * (1 - Math.exp(-9 * (dt / 1000)));
-
-      ctx.save();
-      ctx.translate(-Math.round(camX), 0);
-
-      if (bgReady) ctx.drawImage(lobbyBg, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-      else {
-        ctx.fillStyle = '#1e2430'; ctx.fillRect(0, 0, WORLD_WIDTH, WALL_HEIGHT);
-        ctx.fillStyle = '#2d3545'; ctx.fillRect(0, WALL_HEIGHT, WORLD_WIDTH, 160);
-      }
-
-      zones.forEach(function (z) {
-        if (z.id === 'entrance' && doorOk > 0) return;
-        const cur = activeZone && activeZone.id === z.id;
-        const hideBox = z.id === 'reception' && recOk > 0;
-        if (!hideBox) {
-          ctx.save();
-          ctx.setLineDash([8, 6]);
-          ctx.strokeStyle = cur ? z.color : 'rgba(255,255,255,0.22)';
-          ctx.lineWidth = cur ? 3 : 1.5;
-          ctx.strokeRect(z.x, 120, z.w, WALL_HEIGHT - 120);
-          ctx.restore();
-
-          ctx.fillStyle = cur ? z.color : 'rgba(15,23,42,0.72)';
-          ctx.fillRect(z.x + 18, 90, z.w - 36, 24);
-          ctx.fillStyle = cur ? '#111827' : '#e5e7eb';
-          ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'center';
-          ctx.fillText(z.name, z.x + z.w / 2, 106);
-        }
-
-        // Tanda [!] disembunyikan khusus di area reception
-        if (z.interactive && z.id !== 'reception') {
-          const b = Math.sin(t / 220) * 4;
-          ctx.fillStyle = cur ? '#fbbf24' : 'rgba(255,255,255,0.55)';
-          ctx.font = 'bold 16px Courier New';
-          ctx.textAlign = 'center';
-          ctx.fillText(z.action === 'photobox' ? '[CAM]' : '[!]', z.x + z.w / 2, 154 + b);
-        }
-      });
-
-      const dImg = getDoorSprite();
-      if (dImg) ctx.drawImage(dImg, entranceDoor.x - entranceDoor.size / 2, entranceDoor.y, entranceDoor.size, entranceDoor.size);
-
-      const rImg = getRecSprite();
-      if (rImg) {
-        const rRatio = rImg.naturalHeight ? (rImg.naturalWidth / rImg.naturalHeight) : 1;
-        const rH = receptionDesk.height;
-        const rW = rH * rRatio;
-        const rY = receptionDesk.bottomY - rH;
-        ctx.drawImage(rImg, receptionDesk.x - rW / 2, rY, rW, rH);
-      }
-
-      if (entrancePhase === 'walking_out' || entrancePhase === 'closing' || entrancePhase === 'done') {
-        let drawScale = player.scale;
-        if (entrancePhase === 'walking_out') {
-          const p = Math.max(0, Math.min(1, (player.y - player.startY) / (player.targetY - player.startY)));
-          drawScale = 0.85 + 0.15 * p;
-        }
-        const drawSize = player.size * drawScale;
-        const half = drawSize / 2;
-
-        ctx.fillStyle = 'rgba(0,0,0,0.32)';
-        ctx.beginPath();
-        ctx.ellipse(player.x, player.y + half - 24 * drawScale, 62 * drawScale, 15 * drawScale, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        const pImg = getPlayerSprite(moving, idles, bdles);
-        if (pImg) {
-          ctx.save();
-          ctx.translate(player.x, player.y);
-          const isBackOrFront =
-            interactionPhase === 'approaching' ||
-            interactionPhase === 'returning' ||
-            (player.facingBack && bdles.length > 0);
-          if (entrancePhase === 'done' && !isBackOrFront && player.facingRight) ctx.scale(-1, 1);
-          ctx.drawImage(pImg, -half, -half, drawSize, drawSize);
-          ctx.restore();
-        }
-      }
-      ctx.restore();
-
-      const px = canvas.width - 134;
-      ctx.fillStyle = 'rgba(17,24,39,0.75)'; ctx.fillRect(px, 14, 120, 14);
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.strokeRect(px, 14, 120, 14);
-      ctx.fillStyle = '#4ade80'; ctx.beginPath();
-      ctx.arc(px + (player.x / WORLD_WIDTH) * 110 + 5, 21, 4.5, 0, Math.PI * 2); ctx.fill();
-
-      if (bgErr || errMsg) {
-        ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(14, 14, 340, 28);
-        ctx.fillStyle = '#f87171'; ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'left';
-        ctx.fillText(errMsg || 'lobby_bg belum ditemukan', 24, 32);
-      }
-
-      if (dialog) {
-        const bw = canvas.width - 36;
-        const lines = wrap(dialog.text, bw - 36);
-        const bh = Math.max(135, 82 + lines.length * 22);
-        const by = canvas.height - bh - 18;
-        ctx.fillStyle = 'rgba(15,23,42,0.96)'; ctx.fillRect(18, by, bw, bh);
-        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.strokeRect(18, by, bw, bh);
-        ctx.fillStyle = '#4ade80'; ctx.font = 'bold 15px Courier New'; ctx.textAlign = 'left';
-        ctx.fillText(dialog.title, 36, by + 30);
-        ctx.fillStyle = '#f3f4f6'; ctx.font = '14px Courier New';
-        lines.forEach(function (l, i) { ctx.fillText(l, 36, by + 58 + i * 22); });
-        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'right';
-        ctx.fillText('Tekan TUTUP [X]', 18 + bw - 18, by + bh - 14);
-      }
-
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
-  </script>
-</body>
-</html>
+      } else { btnAction.textContent = 'INTER
