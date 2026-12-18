@@ -399,7 +399,7 @@
 
     const entranceDoor = { x: 173, y: -15, size: 480, frame: 0, timer: 0, openInterval: 145, closeInterval: 135 };
 
-    // Meja receptionist geser kiri 7 px (x: 538 -> 531), turun 4 px (bottomY: 475 -> 479), tinggi tetap 436
+    // Meja receptionist (x: 531, bottomY: 479, height: 436)
     const receptionDesk = {
       x: 531,
       bottomY: 479,
@@ -737,12 +737,13 @@
           ctx.fillText(z.name, z.x + z.w / 2, 106);
         }
 
-        if (z.interactive) {
+        // Tanda [!] disembunyikan khusus di area reception
+        if (z.interactive && z.id !== 'reception') {
           const b = Math.sin(t / 220) * 4;
           ctx.fillStyle = cur ? '#fbbf24' : 'rgba(255,255,255,0.55)';
           ctx.font = 'bold 16px Courier New';
           ctx.textAlign = 'center';
-          ctx.fillText(z.action === 'photobox' ? '[CAM]' : '[!]', z.x + z.w / 2, (hideBox ? 54 : 154) + b);
+          ctx.fillText(z.action === 'photobox' ? '[CAM]' : '[!]', z.x + z.w / 2, 154 + b);
         }
       });
 
