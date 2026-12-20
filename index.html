@@ -16,9 +16,10 @@
       justify-content: center;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       touch-action: manipulation;
-      padding: 10px;
+      padding: 8px 10px;
     }
     .header-row {
       width: 96vw;
@@ -27,26 +28,41 @@
       justify-content: center;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       flex-wrap: wrap;
     }
     .top-bar {
       background: rgba(15, 23, 42, 0.85);
       border: 2px solid #374151;
       border-radius: 999px;
-      padding: 5px 16px;
+      padding: 5px 14px;
     }
     .top-bar h1 { font-size: 0.82rem; letter-spacing: 1.5px; color: #4ade80; white-space: nowrap; }
-    #btnBgm {
+    .pill-btn {
       background: rgba(15, 23, 42, 0.85);
       color: #9ca3af;
       border: 2px solid #374151;
       border-radius: 999px;
-      padding: 5px 14px;
-      font-size: 0.78rem;
+      padding: 5px 12px;
+      font-size: 0.74rem;
       letter-spacing: 1px;
     }
     #btnBgm.on { border-color: #4ade80; color: #4ade80; }
+    #mpCountPill {
+      display: none;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #f59e0b;
+      color: #fde047;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.74rem;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      white-space: nowrap;
+    }
+    body.mp-active #mpCountPill { display: inline-flex; align-items: center; gap: 6px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; }
+    .status-dot.offline { background: #f87171; }
     canvas#gameCanvas {
       background: #1e2430;
       border: 3px solid #374151;
@@ -58,10 +74,11 @@
       height: auto;
       display: block;
     }
+    body.mp-active canvas#gameCanvas { max-height: 60vh; }
     .controls {
       width: 96vw;
       max-width: 1260px;
-      margin-top: 12px;
+      margin-top: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -72,9 +89,9 @@
       background: #1f2937;
       color: #fff;
       border: 2px solid #4b5563;
-      padding: 13px 20px;
+      padding: 12px 18px;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: bold;
       border-radius: 10px;
       cursor: pointer;
@@ -83,16 +100,165 @@
       -webkit-touch-callout: none;
     }
     button:active { background: #4ade80; color: #111827; border-color: #4ade80; }
-    button:disabled { opacity: 0.5; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     #btnAction { background: #161d29; color: #9ca3af; min-width: 145px; }
     #btnAction.ready { background: #f59e0b; border-color: #fde68a; color: #111827; }
-    @media (max-width: 649px) {
-      .top-bar h1 { font-size: 0.75rem; letter-spacing: 1px; }
-      #btnBgm { font-size: 0.72rem; padding: 5px 11px; }
-      .move-group { gap: 8px; }
-      button { padding: 12px 14px; font-size: 0.84rem; }
-      #btnAction { min-width: 122px; }
+
+    /* Bar Chat & Emote (hanya muncul di mode Multiplayer) */
+    .mp-bar {
+      width: 96vw;
+      max-width: 1260px;
+      margin-top: 8px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid #374151;
+      border-radius: 10px;
+      padding: 6px 8px;
     }
+    body.mp-active .mp-bar { display: flex; }
+    .emote-group { display: flex; gap: 5px; flex-shrink: 0; }
+    .btn-emote {
+      padding: 6px 9px;
+      font-size: 0.76rem;
+      border-radius: 7px;
+      background: #1e293b;
+      border-color: #475569;
+    }
+    .chat-form { display: flex; gap: 6px; flex: 1; min-width: 160px; }
+    #chatInput {
+      flex: 1;
+      min-width: 0;
+      background: #0f172a;
+      border: 2px solid #4b5563;
+      border-radius: 7px;
+      color: #f9fafb;
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      outline: none;
+    }
+    #chatInput:focus { border-color: #f59e0b; }
+    #btnSendChat {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+      background: #f59e0b;
+      border-color: #fde68a;
+      color: #111827;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 649px) {
+      .top-bar h1 { font-size: 0.72rem; letter-spacing: 0.8px; }
+      .pill-btn, #mpCountPill { font-size: 0.68rem; padding: 4px 9px; }
+      .move-group { gap: 8px; }
+      button { padding: 11px 14px; font-size: 0.82rem; }
+      #btnAction { min-width: 118px; }
+      body.mp-active canvas#gameCanvas { max-height: 52vh; }
+      .mp-bar { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px; }
+      .emote-group { justify-content: space-between; }
+      .btn-emote { flex: 1; text-align: center; padding: 6px 4px; font-size: 0.74rem; }
+    }
+
+    /* Overlay Loading Screen & Pilih Mode */
+    .entry-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 13, 20, 0.88);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .entry-overlay.hidden { display: none; }
+    .entry-card {
+      width: 100%;
+      max-width: 440px;
+      background: #141923;
+      border: 3px solid #4ade80;
+      border-radius: 12px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .entry-eyebrow { font-size: 0.72rem; color: #f59e0b; letter-spacing: 2px; margin-bottom: 6px; font-weight: bold; }
+    .entry-title { font-size: 1.32rem; color: #4ade80; letter-spacing: 2px; margin-bottom: 6px; }
+    .entry-sub { font-size: 0.8rem; color: #9ca3af; margin-bottom: 18px; line-height: 1.45; }
+
+    .loading-track {
+      width: 100%;
+      height: 16px;
+      background: #0b0f17;
+      border: 2px solid #374151;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .loading-fill {
+      height: 100%;
+      width: 0%;
+      background: #4ade80;
+      transition: width 0.16s ease-out;
+    }
+    .loading-text { font-size: 0.78rem; color: #d1d5db; }
+
+    .mode-grid { display: flex; flex-direction: column; gap: 10px; }
+    .mode-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #1b2332;
+      border: 2px solid #4b5563;
+    }
+    .mode-btn.solo { border-color: #4ade80; }
+    .mode-btn.solo:hover { background: #1e3329; }
+    .mode-btn.multi { border-color: #f59e0b; }
+    .mode-btn.multi:hover { background: #302819; }
+    .mode-btn-title { font-size: 0.96rem; letter-spacing: 1px; color: #f9fafb; }
+    .mode-btn.solo .mode-btn-title { color: #4ade80; }
+    .mode-btn.multi .mode-btn-title { color: #fde047; }
+    .mode-btn-desc { font-size: 0.76rem; font-weight: normal; color: #cbd5e1; line-height: 1.35; }
+
+    .mp-setup { text-align: left; display: none; flex-direction: column; gap: 12px; }
+    .mp-setup label { font-size: 0.78rem; color: #cbd5e1; display: block; margin-bottom: 5px; font-weight: bold; }
+    #playerNameInput {
+      width: 100%;
+      background: #0b0f17;
+      border: 2px solid #4b5563;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #f9fafb;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    #playerNameInput:focus { border-color: #fde047; }
+    .color-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    .swatch.selected { border-color: #fff; transform: scale(1.1); }
+    .mp-error { font-size: 0.76rem; color: #fca5a5; min-height: 16px; line-height: 1.4; }
+    .mp-error.ok { color: #86efac; }
+    .mp-setup-actions { display: flex; gap: 8px; }
+    #btnJoinMulti { flex: 1; background: #f59e0b; border-color: #fde68a; color: #111827; }
+    #btnBackMode { background: #1f2937; color: #d1d5db; }
+
+    /* Modal Photobox */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -175,7 +341,9 @@
 
   <div id="headerRow" class="header-row">
     <div class="top-bar"><h1>COOLLABORAZINE // LOBBY</h1></div>
-    <button id="btnBgm" type="button" class="on">BGM: ON</button>
+    <span id="mpCountPill"><span id="connDot" class="status-dot"></span><span id="mpCountText">ONLINE: 1/15</span></span>
+    <button id="btnBgm" type="button" class="pill-btn on">BGM: ON</button>
+    <button id="btnMode" type="button" class="pill-btn">GANTI MODE</button>
   </div>
 
   <audio id="bgmAudio" src="lobby_bgm.mp3" autoplay loop preload="auto"></audio>
@@ -189,10 +357,74 @@
     <button id="btnAction" type="button">INTERAKSI</button>
   </div>
 
+  <div id="mpBar" class="mp-bar">
+    <div class="emote-group">
+      <button type="button" class="btn-emote" data-msg="Halo!">Halo!</button>
+      <button type="button" class="btn-emote" data-msg="👋">👋</button>
+      <button type="button" class="btn-emote" data-msg="✨">✨</button>
+      <button type="button" class="btn-emote" data-msg="📸">📸</button>
+    </div>
+    <form id="chatForm" class="chat-form" autocomplete="off">
+      <input id="chatInput" type="text" maxlength="60" placeholder="Ngobrol singkat (maks. 60 huruf)..." />
+      <button id="btnSendChat" type="submit">KIRIM</button>
+    </form>
+  </div>
+
+  <!-- Overlay Loading Screen & Pilih Mode -->
+  <div id="entryOverlay" class="entry-overlay">
+    <div class="entry-card">
+      <div class="entry-eyebrow">INTERACTIVE ZINE SPACE</div>
+      <h2 class="entry-title">COOLLABORAZINE</h2>
+
+      <div id="loadingStage">
+        <p class="entry-sub">Menyiapkan ruang lobby, pintu, dan aset karakter...</p>
+        <div class="loading-track"><div id="loadingFill" class="loading-fill"></div></div>
+        <div id="loadingText" class="loading-text">Memuat aset... 0%</div>
+      </div>
+
+      <div id="modeSelectStage" style="display:none;">
+        <p class="entry-sub">Pilih cara kamu mau menjelajahi lobby hari ini.</p>
+        <div class="mode-grid">
+          <button id="btnChooseSolo" type="button" class="mode-btn solo">
+            <span class="mode-btn-title">[1] MODE SOLO</span>
+            <span class="mode-btn-desc">Masuk sendirian tanpa koneksi multiplayer. Ringan &amp; cepat.</span>
+          </button>
+          <button id="btnChooseMulti" type="button" class="mode-btn multi">
+            <span class="mode-btn-title">[2] MODE MULTIPLAYER</span>
+            <span class="mode-btn-desc">Ketemu pengunjung lain di lobby, sapa dengan emote &amp; chat singkat (maks. 15 orang).</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mpSetupStage" class="mp-setup">
+        <div>
+          <label for="playerNameInput">Nama panggilan (maks. 16 huruf)</label>
+          <input id="playerNameInput" type="text" maxlength="16" placeholder="Misal: Cristo" autocomplete="off" />
+        </div>
+        <div>
+          <label>Warna labelmu di layar teman</label>
+          <div id="colorRow" class="color-row">
+            <button type="button" class="swatch selected" data-color="#fde047" style="background:#fde047" aria-label="Kuning"></button>
+            <button type="button" class="swatch" data-color="#f472b6" style="background:#f472b6" aria-label="Pink"></button>
+            <button type="button" class="swatch" data-color="#93c5fd" style="background:#93c5fd" aria-label="Biru"></button>
+            <button type="button" class="swatch" data-color="#c4b5fd" style="background:#c4b5fd" aria-label="Ungu"></button>
+            <button type="button" class="swatch" data-color="#fb923c" style="background:#fb923c" aria-label="Oranye"></button>
+          </div>
+        </div>
+        <div id="mpError" class="mp-error"></div>
+        <div class="mp-setup-actions">
+          <button id="btnBackMode" type="button">KEMBALI</button>
+          <button id="btnJoinMulti" type="button">MASUK LOBBY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Photobox -->
   <div id="photoboxModal" class="modal-overlay">
     <div class="photobox-card">
       <div class="pb-top">
-        <h2>COOLLABORAZINE PHOTOBOX</h2>
+        <h2>COOLLABORAZINE PHOTOBOOTH</h2>
         <button id="btnClosePb" type="button" class="btn-close-pb">TUTUP [X]</button>
       </div>
       <div id="cameraStage">
@@ -217,12 +449,75 @@
     </div>
   </div>
 
+  <!-- Firebase Compat SDK (tanpa bundler, langsung jalan di GitHub Pages) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <script>
+    // ================= KONFIGURASI MULTIPLAYER & FIREBASE =================
+    const MAX_PLAYERS = 15;          // Batas maksimal pengunjung per lobby
+    const CHAT_DURATION_MS = 6500;   // Durasi balon chat di atas kepala (ms)
+    const CHAT_COOLDOWN_MS = 1800;   // Jeda antar kirim chat/emote (ms)
+    const SYNC_INTERVAL_MS = 85;     // Interval kirim posisi saat berjalan (ms)
+    const HEARTBEAT_MS = 12000;      // Ping rutin saat diam agar status tetap aktif
+    const STALE_PLAYER_MS = 45000;   // Abaikan sesi zombie yang tidak aktif > 45 dtk
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCu08u5szW3DY6F4Lk-v0mWmGI1RNLoEd4",
+      authDomain: "coollaborazinelobby.firebaseapp.com",
+      databaseURL: "https://coollaborazinelobby-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "coollaborazinelobby",
+      storageBucket: "coollaborazinelobby.firebasestorage.app",
+      messagingSenderId: "882277939456",
+      appId: "1:882277939456:web:856c6323af07f6c1e09be5"
+    };
+
+    let fbAuth = null;
+    let fbDb = null;
+    let fbInitErr = null;
+    function ensureFirebase() {
+      if (fbAuth && fbDb) return true;
+      try {
+        if (typeof firebase === 'undefined') {
+          fbInitErr = 'Library Firebase gagal dimuat. Cek koneksi internetmu.';
+          return false;
+        }
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        fbAuth = firebase.auth();
+        fbDb = firebase.database();
+        fbInitErr = null;
+        return true;
+      } catch (e) {
+        fbInitErr = 'Gagal inisialisasi Firebase: ' + (e && e.message ? e.message : 'unknown');
+        return false;
+      }
+    }
+    // ======================================================================
+
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const btnAction = document.getElementById('btnAction');
+    const btnMode = document.getElementById('btnMode');
     const headerRow = document.getElementById('headerRow');
     const controlsRow = document.getElementById('controlsRow');
+    const mpBar = document.getElementById('mpBar');
+    const mpCountText = document.getElementById('mpCountText');
+    const connDot = document.getElementById('connDot');
+
+    const entryOverlay = document.getElementById('entryOverlay');
+    const loadingStage = document.getElementById('loadingStage');
+    const loadingFill = document.getElementById('loadingFill');
+    const loadingText = document.getElementById('loadingText');
+    const modeSelectStage = document.getElementById('modeSelectStage');
+    const mpSetupStage = document.getElementById('mpSetupStage');
+    const playerNameInput = document.getElementById('playerNameInput');
+    const mpError = document.getElementById('mpError');
+    const btnJoinMulti = document.getElementById('btnJoinMulti');
+    const btnBackMode = document.getElementById('btnBackMode');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const btnSendChat = document.getElementById('btnSendChat');
 
     let walkSpeedPerSec = 400;
     function updateViewport() {
@@ -234,10 +529,12 @@
       if (canvas.width !== targetW) canvas.width = targetW;
       headerRow.style.maxWidth = targetW + 'px';
       controlsRow.style.maxWidth = targetW + 'px';
+      mpBar.style.maxWidth = targetW + 'px';
     }
     updateViewport();
     window.addEventListener('resize', updateViewport);
 
+    // ================= AUDIO (BGM 10% + LANGKAH 2 LAPIS) =================
     const bgmAudio = document.getElementById('bgmAudio');
     const btnBgm = document.getElementById('btnBgm');
     bgmAudio.volume = 0.10; // Volume BGM: 10%
@@ -361,7 +658,9 @@
 
     function tryPlayAudio() {
       unlockAudio();
-      if (bgmEnabled && bgmAudio.paused) bgmAudio.play().catch(function () {});
+      if (bgmEnabled && bgmAudio.paused && (gameMode === 'solo' || gameMode === 'multi')) {
+        bgmAudio.play().catch(function () {});
+      }
     }
 
     ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'click', 'keydown'].forEach(function (ev) {
@@ -379,6 +678,7 @@
       if (bgmEnabled) bgmAudio.play().catch(function () {});
       else bgmAudio.pause();
     };
+    // =====================================================================
 
     const WORLD_WIDTH = 2100;
     const WORLD_HEIGHT = 540;
@@ -510,21 +810,22 @@
 
     const player = {
       x: 173, startY: 288, y: 288, targetY: 370, enterSpeed: 62, enterStartScale: 0.72, size: 330,
-      // Pengaturan jalan mendekat saat interaksi (bisa diatur per zona via interactY/interactScale)
-      interactY: 338,        // posisi berhenti di depan objek (telapak kaki ~459)
-      interactScale: 0.86,   // mengecil 14% agar terasa lebih menjauh dari kamera
-      interactDuration: 640, // durasi jalan naik (4 frame x 160 ms)
-      returnDuration: 520,   // durasi turun balik ke jalur jalan (4 frame x 130 ms)
+      interactY: 338,
+      interactScale: 0.86,
+      interactDuration: 640,
+      returnDuration: 520,
       scale: 1,
       facingRight: true, facingBack: false, atInteractSpot: false,
       frame: 0, timer: 0, interval: 115,
       frontFrame: 0, frontTimer: 0, frontInterval: 190,
       idleFrame: 0, idleTimer: 0, idleInterval: 420,
-      bdleFrame: 0, bdleTimer: 0, bdleInterval: 333, // 3 fps (1000 / 3 ms)
+      bdleFrame: 0, bdleTimer: 0, bdleInterval: 333,
       backFrame: 0, backTimer: 0, backInterval: 160
     };
 
-    let entrancePhase = 'loading';
+    // State permainan & multiplayer
+    let gameMode = null;           // null | 'solo' | 'multi'
+    let entrancePhase = 'loading'; // 'loading' | 'mode_select' | 'wait_open' | 'opening' | 'walking_out' | 'closing' | 'done'
     let interactionPhase = 'none'; // 'none' | 'approaching' | 'returning'
     let interactProgress = 0;
     let returnStartY = player.targetY;
@@ -536,6 +837,411 @@
     let loadWaitTimer = 0;
     let camX = 0, activeZone = null, dialog = null, pbOpen = false;
     const keys = { left: false, right: false };
+
+    let myUid = null;
+    let myName = '';
+    let myColor = '#fde047';
+    let playersRef = null;
+    let myRef = null;
+    let connectedRef = null;
+    let offsetRef = null;
+    let serverTimeOffset = 0;
+    let serverOffsetReady = false;
+    let isConnected = false;
+    let mpJoinInProgress = false;
+    let onlineCount = 0;
+    let heartbeatTimer = null;
+    let lastSyncAt = 0;
+    let lastSyncedSig = '';
+    let localChatText = '';
+    let localChatExpireAt = 0;
+    let lastChatSentAt = 0;
+    let chatCooldownTimer = null;
+    const remotePlayers = {};
+
+    let localSpriteState = 'hidden';
+    let localSpriteFrame = 0;
+    let localDrawScale = 1;
+
+    // Muat nama & warna terakhir jika ada
+    try {
+      const savedName = localStorage.getItem('cz_name');
+      const savedColor = localStorage.getItem('cz_color');
+      if (savedName) playerNameInput.value = savedName;
+      if (savedColor && /^#[0-9a-fA-F]{6}$/.test(savedColor)) {
+        myColor = savedColor;
+        document.querySelectorAll('.swatch').forEach(function (sw) {
+          sw.classList.toggle('selected', sw.getAttribute('data-color') === savedColor);
+        });
+      }
+    } catch (e) {}
+
+    document.querySelectorAll('.swatch').forEach(function (sw) {
+      sw.onclick = function () {
+        myColor = sw.getAttribute('data-color');
+        document.querySelectorAll('.swatch').forEach(function (el) { el.classList.remove('selected'); });
+        sw.classList.add('selected');
+        try { localStorage.setItem('cz_color', myColor); } catch (e) {}
+      };
+    });
+
+    function getServerNow() { return Date.now() + serverTimeOffset; }
+
+    function sanitizeName(raw) {
+      const cleaned = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+      return cleaned || ('Tamu ' + Math.floor(10 + Math.random() * 89));
+    }
+
+    function updateModeUI() {
+      const isMp = gameMode === 'multi';
+      document.body.classList.toggle('mp-active', isMp);
+      btnMode.textContent = isMp ? 'KELUAR MP' : 'GANTI MODE';
+      connDot.classList.toggle('offline', !isConnected);
+      mpCountText.textContent = isConnected
+        ? ('ONLINE: ' + Math.max(1, onlineCount) + '/' + MAX_PLAYERS)
+        : 'RECONNECT...';
+    }
+
+    function beginLobbyEntrance() {
+      entryOverlay.classList.add('hidden');
+      player.x = 173;
+      player.y = player.startY;
+      player.scale = 1;
+      player.facingRight = true;
+      player.facingBack = false;
+      player.atInteractSpot = false;
+      player.frontFrame = 0;
+      player.frontTimer = 0;
+      entranceDoor.frame = 0;
+      entranceDoor.timer = 0;
+      interactionPhase = 'none';
+      dialog = null;
+      phaseTimer = 0;
+      camX = 0;
+      entrancePhase = 'wait_open';
+      updateModeUI();
+      tryPlayAudio();
+    }
+
+    function syncMyPlayer(force) {
+      if (gameMode !== 'multi' || !myRef) return;
+      const now = Date.now();
+      const rx = Math.max(0, Math.min(WORLD_WIDTH, Math.round(player.x)));
+      const ry = Math.round(player.y);
+      const rScale = Number(localDrawScale.toFixed(2));
+      const fRight = !!player.facingRight;
+      const fBack = !!player.facingBack;
+      const sig = [rx, ry, rScale, fRight ? 1 : 0, fBack ? 1 : 0, localSpriteState, localSpriteFrame].join('|');
+
+      if (!force) {
+        if (sig === lastSyncedSig) return;
+        const discreteChange = lastSyncedSig === '' || lastSyncedSig.split('|')[5] !== localSpriteState;
+        const minGap = discreteChange ? 40 : SYNC_INTERVAL_MS;
+        if (now - lastSyncAt < minGap) return;
+      }
+
+      lastSyncedSig = sig;
+      lastSyncAt = now;
+      myRef.update({
+        name: myName,
+        color: myColor,
+        x: rx,
+        y: ry,
+        scale: rScale,
+        facingRight: fRight,
+        facingBack: fBack,
+        state: localSpriteState,
+        frame: localSpriteFrame,
+        ts: firebase.database.ServerValue.TIMESTAMP
+      }).catch(function () {});
+    }
+
+    function sendChat(rawText) {
+      if (gameMode !== 'multi' || !myRef) return;
+      const now = Date.now();
+      if (now - lastChatSentAt < CHAT_COOLDOWN_MS) return;
+      const clean = String(rawText || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (!clean) return;
+
+      lastChatSentAt = now;
+      localChatText = clean;
+      localChatExpireAt = now + CHAT_DURATION_MS;
+      chatInput.value = '';
+
+      if (chatCooldownTimer) clearInterval(chatCooldownTimer);
+      btnSendChat.disabled = true;
+      btnSendChat.textContent = 'JEDA';
+      chatCooldownTimer = setTimeout(function () {
+        btnSendChat.disabled = false;
+        btnSendChat.textContent = 'KIRIM';
+      }, CHAT_COOLDOWN_MS);
+
+      myRef.update({
+        name: myName,
+        x: Math.max(0, Math.min(WORLD_WIDTH, Math.round(player.x))),
+        chat: clean,
+        chatAt: firebase.database.ServerValue.TIMESTAMP,
+        ts: firebase.database.ServerValue.TIMESTAMP
+      }).catch(function () {});
+    }
+
+    function formatFirebaseError(err) {
+      const code = err && err.code ? String(err.code) : '';
+      const msg = err && err.message ? String(err.message) : '';
+      if (code === 'auth/operation-not-allowed' || msg.indexOf('operation-not-allowed') !== -1) {
+        return 'Login Anonymous belum diaktifkan di Firebase Console (Security > Authentication > Anonymous).';
+      }
+      if (code === 'PERMISSION_DENIED' || code === 'permission-denied' || msg.indexOf('PERMISSION_DENIED') !== -1) {
+        return 'Akses ditolak Rules Firebase. Pastikan Rules sudah di-Publish & Anonymous sudah aktif.';
+      }
+      if (code === 'auth/network-request-failed') {
+        return 'Koneksi internet terputus. Coba ulangi atau masuk Mode Solo.';
+      }
+      return 'Gagal terhubung ke server multiplayer. ' + (msg || 'Coba ulangi lagi.');
+    }
+
+    function leaveMultiplayer() {
+      if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+      if (offsetRef) { offsetRef.off(); offsetRef = null; }
+      if (connectedRef) { connectedRef.off(); connectedRef = null; }
+      if (playersRef) { playersRef.off(); playersRef = null; }
+      if (myRef) {
+        const refToRemove = myRef;
+        myRef = null;
+        refToRemove.onDisconnect().cancel().catch(function () {});
+        refToRemove.remove().catch(function () {});
+      }
+      Object.keys(remotePlayers).forEach(function (k) { delete remotePlayers[k]; });
+      onlineCount = 0;
+      isConnected = false;
+      lastSyncedSig = '';
+      localChatText = '';
+      localChatExpireAt = 0;
+    }
+
+    async function joinMultiplayer() {
+      if (mpJoinInProgress) return;
+      unlockAudio();
+      mpError.className = 'mp-error';
+      mpError.textContent = 'Menghubungkan ke server...';
+
+      if (!ensureFirebase()) {
+        mpError.textContent = fbInitErr || 'Firebase tidak tersedia.';
+        return;
+      }
+
+      mpJoinInProgress = true;
+      btnJoinMulti.disabled = true;
+      btnBackMode.disabled = true;
+
+      try {
+        myName = sanitizeName(playerNameInput.value);
+        playerNameInput.value = myName;
+        try { localStorage.setItem('cz_name', myName); localStorage.setItem('cz_color', myColor); } catch (e) {}
+
+        if (!fbAuth.currentUser) {
+          const cred = await fbAuth.signInAnonymously();
+          myUid = cred.user.uid;
+        } else {
+          myUid = fbAuth.currentUser.uid;
+        }
+
+        // Ambil selisih jam server
+        offsetRef = fbDb.ref('.info/serverTimeOffset');
+        offsetRef.on('value', function (snap) {
+          serverTimeOffset = snap.val() || 0;
+          serverOffsetReady = true;
+        });
+
+        playersRef = fbDb.ref('rooms/lobby/players');
+        const snap = await playersRef.once('value');
+        const existing = snap.val() || {};
+        const nowServer = getServerNow();
+        let activeOtherCount = 0;
+        Object.keys(existing).forEach(function (uid) {
+          if (uid === myUid) return;
+          const p = existing[uid];
+          if (!p || typeof p.x !== 'number') return;
+          if (serverOffsetReady && typeof p.ts === 'number' && (nowServer - p.ts) > STALE_PLAYER_MS) return;
+          activeOtherCount++;
+        });
+
+        if (activeOtherCount >= MAX_PLAYERS) {
+          mpError.textContent = 'Lobby sedang penuh (' + MAX_PLAYERS + '/' + MAX_PLAYERS + '). Coba sebentar lagi atau pilih Solo.';
+          mpJoinInProgress = false;
+          btnJoinMulti.disabled = false;
+          btnBackMode.disabled = false;
+          return;
+        }
+
+        myRef = playersRef.child(myUid);
+        myRef.onDisconnect().remove().catch(function () {});
+
+        await myRef.set({
+          name: myName,
+          color: myColor,
+          x: 173,
+          y: player.startY,
+          scale: player.enterStartScale,
+          facingRight: true,
+          facingBack: false,
+          state: 'hidden',
+          frame: 0,
+          chat: '',
+          chatAt: 0,
+          ts: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        connectedRef = fbDb.ref('.info/connected');
+        connectedRef.on('value', function (cSnap) {
+          isConnected = !!cSnap.val();
+          if (isConnected && myRef && gameMode === 'multi') {
+            myRef.onDisconnect().remove().catch(function () {});
+            syncMyPlayer(true);
+          }
+          updateModeUI();
+        });
+
+        playersRef.on('value', function (pSnap) {
+          const val = pSnap.val() || {};
+          const nextIds = {};
+          const sNow = getServerNow();
+          let count = 0;
+
+          Object.keys(val).forEach(function (uid) {
+            const p = val[uid];
+            if (!p || typeof p.x !== 'number') return;
+            if (uid !== myUid && serverOffsetReady && typeof p.ts === 'number' && (sNow - p.ts) > STALE_PLAYER_MS) return;
+            count++;
+            if (uid === myUid) return;
+            nextIds[uid] = true;
+
+            const tx = Math.max(0, Math.min(WORLD_WIDTH, p.x));
+            const ty = typeof p.y === 'number' ? p.y : player.targetY;
+            const ts = typeof p.scale === 'number' ? p.scale : 1;
+            const safeColor = (typeof p.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(p.color)) ? p.color : '#fde047';
+            const safeName = String(p.name || 'Pengunjung').slice(0, 16);
+            const safeChat = typeof p.chat === 'string' ? p.chat.slice(0, 60) : '';
+            const safeChatAt = typeof p.chatAt === 'number' ? p.chatAt : 0;
+
+            if (!remotePlayers[uid]) {
+              remotePlayers[uid] = {
+                uid: uid, name: safeName, color: safeColor,
+                x: tx, y: ty, scale: ts,
+                targetX: tx, targetY: ty, targetScale: ts,
+                facingRight: !!p.facingRight, facingBack: !!p.facingBack,
+                state: p.state || 'idle',
+                frame: typeof p.frame === 'number' ? p.frame : 0,
+                chat: safeChat, chatAt: safeChatAt
+              };
+            } else {
+              const rp = remotePlayers[uid];
+              rp.name = safeName;
+              rp.color = safeColor;
+              if (Math.abs(tx - rp.x) > 350) { rp.x = tx; rp.y = ty; rp.scale = ts; }
+              rp.targetX = tx;
+              rp.targetY = ty;
+              rp.targetScale = ts;
+              rp.facingRight = !!p.facingRight;
+              rp.facingBack = !!p.facingBack;
+              rp.state = p.state || 'idle';
+              rp.frame = typeof p.frame === 'number' ? p.frame : 0;
+              rp.chat = safeChat;
+              rp.chatAt = safeChatAt;
+            }
+          });
+
+          Object.keys(remotePlayers).forEach(function (uid) {
+            if (!nextIds[uid]) delete remotePlayers[uid];
+          });
+
+          onlineCount = count;
+          updateModeUI();
+        }, function (err) {
+          mpError.textContent = formatFirebaseError(err);
+        });
+
+        gameMode = 'multi';
+        mpError.textContent = '';
+        if (heartbeatTimer) clearInterval(heartbeatTimer);
+        heartbeatTimer = setInterval(function () {
+          if (gameMode === 'multi' && myRef) {
+            myRef.update({
+              name: myName,
+              x: Math.max(0, Math.min(WORLD_WIDTH, Math.round(player.x))),
+              ts: firebase.database.ServerValue.TIMESTAMP
+            }).catch(function () {});
+          }
+        }, HEARTBEAT_MS);
+
+        beginLobbyEntrance();
+      } catch (err) {
+        leaveMultiplayer();
+        mpError.textContent = formatFirebaseError(err);
+      } finally {
+        mpJoinInProgress = false;
+        btnJoinMulti.disabled = false;
+        btnBackMode.disabled = false;
+      }
+    }
+
+    function returnToModeSelect() {
+      if (pbOpen) closePhotobox();
+      leaveMultiplayer();
+      gameMode = null;
+      dialog = null;
+      keys.left = keys.right = false;
+      interactionPhase = 'none';
+      pendingZone = null;
+      pendingReturnDir = null;
+      player.x = 173;
+      player.y = player.startY;
+      player.scale = 1;
+      player.facingRight = true;
+      player.facingBack = false;
+      player.atInteractSpot = false;
+      entranceDoor.frame = 0;
+      camX = 0;
+      entrancePhase = 'mode_select';
+      updateModeUI();
+      mpError.textContent = '';
+      loadingStage.style.display = 'none';
+      mpSetupStage.style.display = 'none';
+      modeSelectStage.style.display = 'block';
+      entryOverlay.classList.remove('hidden');
+    }
+
+    document.getElementById('btnChooseSolo').onclick = function () {
+      gameMode = 'solo';
+      beginLobbyEntrance();
+    };
+    document.getElementById('btnChooseMulti').onclick = function () {
+      unlockAudio();
+      mpError.textContent = '';
+      modeSelectStage.style.display = 'none';
+      mpSetupStage.style.display = 'flex';
+      if (playerNameInput.value.trim() === '') playerNameInput.focus();
+    };
+    btnBackMode.onclick = function () {
+      mpSetupStage.style.display = 'none';
+      modeSelectStage.style.display = 'block';
+      mpError.textContent = '';
+    };
+    btnJoinMulti.onclick = joinMultiplayer;
+    playerNameInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); joinMultiplayer(); }
+    });
+    btnMode.onclick = returnToModeSelect;
+
+    chatForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      sendChat(chatInput.value);
+    });
+    document.querySelectorAll('.btn-emote').forEach(function (btn) {
+      btn.onclick = function () {
+        sendChat(btn.getAttribute('data-msg'));
+      };
+    });
 
     function openZoneAction(zone) {
       if (!zone) return;
@@ -565,6 +1271,7 @@
     }
 
     window.addEventListener('keydown', function (e) {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       tryPlayAudio();
       if (entrancePhase !== 'done') return;
       if (pbOpen) { if (e.key === 'Escape') closePhotobox(); return; }
@@ -593,6 +1300,7 @@
     btnRight.ontouchend = btnRight.ontouchcancel = function () { keys.right = false; };
     btnAction.onclick = function (e) { e.preventDefault(); interact(); };
 
+    // ================= PHOTOBOX =================
     const pbModal = document.getElementById('photoboxModal');
     const pbVideo = document.getElementById('pbVideo');
     const badge = document.getElementById('countdownBadge');
@@ -693,16 +1401,123 @@
       camStage.style.display = 'none'; resStage.style.display = 'flex';
       snapping = false; btnSnap.disabled = false; btnClosePb.disabled = false;
     };
+    // ==============================================
 
-    function wrap(txt, maxW) {
-      const words = txt.split(' '), lines = [];
-      let line = words[0];
-      for (let i = 1; i < words.length; i++) {
-        if (ctx.measureText(line + ' ' + words[i]).width < maxW) line += ' ' + words[i];
-        else { lines.push(line); line = words[i]; }
+    function wrapText(txt, maxW) {
+      const words = String(txt || '').split(' ');
+      const lines = [];
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        let w = words[i];
+        const test = line ? (line + ' ' + w) : w;
+        if (ctx.measureText(test).width <= maxW) {
+          line = test;
+        } else {
+          if (line) lines.push(line);
+          if (ctx.measureText(w).width > maxW) {
+            let chunk = '';
+            for (let j = 0; j < w.length; j++) {
+              if (ctx.measureText(chunk + w[j]).width <= maxW) chunk += w[j];
+              else { lines.push(chunk); chunk = w[j]; }
+            }
+            line = chunk;
+          } else {
+            line = w;
+          }
+        }
       }
-      lines.push(line);
-      return lines;
+      if (line) lines.push(line);
+      return lines.length ? lines : [''];
+    }
+
+    function roundRectPath(x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    }
+
+    function drawTagAndBubble(centerX, centerY, drawSize, label, accentColor, isSelf, chatMsg) {
+      const tagBottomY = centerY - drawSize * 0.42;
+
+      ctx.font = 'bold 12px Courier New';
+      const labelW = ctx.measureText(label).width;
+      const pillW = Math.max(46, labelW + 16);
+      const pillH = 20;
+      const pillX = Math.round(centerX - pillW / 2);
+      const pillY = Math.round(tagBottomY - pillH);
+
+      roundRectPath(pillX, pillY, pillW, pillH, 6);
+      if (isSelf) {
+        ctx.fillStyle = '#4ade80';
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+      } else {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = accentColor;
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, centerX, pillY + pillH / 2 + 0.5);
+      ctx.textBaseline = 'alphabetic';
+
+      if (chatMsg) {
+        ctx.font = 'bold 12px Courier New';
+        const lines = wrapText(chatMsg, 180);
+        let maxLineW = 28;
+        lines.forEach(function (l) {
+          const w = ctx.measureText(l).width;
+          if (w > maxLineW) maxLineW = w;
+        });
+        const bw = Math.round(maxLineW + 18);
+        const bh = lines.length * 16 + 12;
+        const bx = Math.round(centerX - bw / 2);
+        const by = Math.round(pillY - bh - 9);
+
+        roundRectPath(bx, by, bw, bh, 8);
+        ctx.fillStyle = '#f9fafb';
+        ctx.fill();
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Segitiga ekor balon chat
+        ctx.beginPath();
+        ctx.moveTo(centerX - 5, by + bh - 1);
+        ctx.lineTo(centerX + 5, by + bh - 1);
+        ctx.lineTo(centerX, by + bh + 6);
+        ctx.closePath();
+        ctx.fillStyle = '#f9fafb';
+        ctx.fill();
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(centerX - 5, by + bh);
+        ctx.lineTo(centerX, by + bh + 6);
+        ctx.lineTo(centerX + 5, by + bh);
+        ctx.stroke();
+
+        ctx.fillStyle = '#111827';
+        ctx.textAlign = 'center';
+        lines.forEach(function (l, i) {
+          ctx.fillText(l, centerX, by + 17 + i * 16);
+        });
+      }
     }
 
     function getDoorSprite() {
@@ -718,18 +1533,25 @@
       return null;
     }
 
-    function getPlayerSprite(moving, idles, bdles) {
-      if ((entrancePhase === 'walking_out' || interactionPhase === 'returning') && frontLoaded[player.frontFrame]) {
-        return frontSprites[player.frontFrame];
+    function getSpriteByState(state, frame, idles, bdles) {
+      if (state === 'front') {
+        if (frontLoaded[frame % 4]) return frontSprites[frame % 4];
+        for (let i = 0; i < 4; i++) { if (frontLoaded[i]) return frontSprites[i]; }
       }
-      if (interactionPhase === 'approaching') {
-        if (backLoaded[player.backFrame]) return backSprites[player.backFrame];
+      if (state === 'back') {
+        if (backLoaded[frame % 4]) return backSprites[frame % 4];
         for (let i = 0; i < 4; i++) { if (backLoaded[i]) return backSprites[i]; }
         if (bdles.length > 0) return bdles[0];
       }
-      if (moving && walkLoaded[player.frame]) return walkSprites[player.frame];
-      if (entrancePhase === 'done' && player.facingBack && bdles.length > 0) return bdles[player.bdleFrame % bdles.length];
-      if (idles.length > 0) return idles[player.idleFrame % idles.length];
+      if (state === 'walk') {
+        if (walkLoaded[frame % 4]) return walkSprites[frame % 4];
+      }
+      if (state === 'bdle' && bdles.length > 0) {
+        return bdles[frame % bdles.length];
+      }
+      if (idles.length > 0) {
+        return idles[frame % idles.length];
+      }
       return null;
     }
 
@@ -770,10 +1592,24 @@
 
       if (entrancePhase === 'loading') {
         loadWaitTimer += dt;
-        if ((charReady && doorsReady) || loadWaitTimer >= 1800) {
-          entrancePhase = 'wait_open';
-          phaseTimer = 0;
+        const loadedCount =
+          (bgReady ? 1 : 0) + doorOk + recOk + walkOk + frontOk + backOk +
+          (idle1Ok ? 1 : 0) + (idle2Ok ? 1 : 0) + (bdle1Ok ? 1 : 0) + (bdle2Ok ? 1 : 0);
+        const assetPct = Math.round((loadedCount / 24) * 100);
+        const timePct = Math.min(100, Math.round((loadWaitTimer / 2600) * 100));
+        const pct = Math.min(100, Math.max(assetPct, Math.round(timePct * 0.6)));
+        loadingFill.style.width = pct + '%';
+        loadingText.textContent = 'Memuat aset... ' + pct + '%';
+
+        if ((bgReady && charReady && doorsReady && loadWaitTimer >= 400) || loadWaitTimer >= 2600) {
+          loadingFill.style.width = '100%';
+          loadingText.textContent = 'Siap masuk!';
+          entrancePhase = 'mode_select';
+          loadingStage.style.display = 'none';
+          modeSelectStage.style.display = 'block';
         }
+      } else if (entrancePhase === 'mode_select') {
+        entranceDoor.frame = 0;
       } else if (entrancePhase === 'wait_open') {
         entranceDoor.frame = 0;
         phaseTimer += dt;
@@ -912,8 +1748,34 @@
         }
       }
 
+      // Hitung state & skala sprite lokal untuk digambar + dikirim ke Firebase
+      const showLocal = entrancePhase === 'walking_out' || entrancePhase === 'closing' || entrancePhase === 'done';
+      localDrawScale = player.scale;
+      if (entrancePhase === 'walking_out') {
+        const p = Math.max(0, Math.min(1, (player.y - player.startY) / (player.targetY - player.startY)));
+        localDrawScale = player.enterStartScale + (1 - player.enterStartScale) * p;
+      }
+
+      if (!showLocal) { localSpriteState = 'hidden'; localSpriteFrame = 0; }
+      else if (entrancePhase === 'walking_out' || interactionPhase === 'returning') { localSpriteState = 'front'; localSpriteFrame = player.frontFrame; }
+      else if (interactionPhase === 'approaching') { localSpriteState = 'back'; localSpriteFrame = player.backFrame; }
+      else if (moving) { localSpriteState = 'walk'; localSpriteFrame = player.frame; }
+      else if (entrancePhase === 'done' && player.facingBack && bdles.length > 0) { localSpriteState = 'bdle'; localSpriteFrame = player.bdleFrame % bdles.length; }
+      else { localSpriteState = 'idle'; localSpriteFrame = idles.length > 0 ? (player.idleFrame % idles.length) : 0; }
+
+      if (gameMode === 'multi') syncMyPlayer(false);
+
+      // Update posisi halus (lerp) karakter pemain lain
+      const lerpAlpha = 1 - Math.exp(-14 * (dt / 1000));
+      Object.keys(remotePlayers).forEach(function (uid) {
+        const rp = remotePlayers[uid];
+        rp.x += (rp.targetX - rp.x) * lerpAlpha;
+        rp.y += (rp.targetY - rp.y) * lerpAlpha;
+        rp.scale += (rp.targetScale - rp.scale) * lerpAlpha;
+      });
+
       activeZone = zones.find(function (z) { return player.x >= z.x && player.x <= z.x + z.w; }) || null;
-      if (entrancePhase !== 'done') { btnAction.textContent = 'MASUK...'; btnAction.classList.remove('ready'); }
+      if (entrancePhase !== 'done') { btnAction.textContent = entrancePhase === 'loading' || entrancePhase === 'mode_select' ? 'INTERAKSI' : 'MASUK...'; btnAction.classList.remove('ready'); }
       else if (interactionPhase === 'approaching') { btnAction.textContent = 'MENDEKAT...'; btnAction.classList.remove('ready'); }
       else if (interactionPhase === 'returning') { btnAction.textContent = 'KEMBALI...'; btnAction.classList.remove('ready'); }
       else if (dialog) { btnAction.textContent = 'TUTUP [X]'; btnAction.classList.add('ready'); }
@@ -976,35 +1838,80 @@
         ctx.drawImage(rImg, receptionDesk.x - rW / 2, rY, rW, rH);
       }
 
-      if (entrancePhase === 'walking_out' || entrancePhase === 'closing' || entrancePhase === 'done') {
-        let drawScale = player.scale;
-        if (entrancePhase === 'walking_out') {
-          const p = Math.max(0, Math.min(1, (player.y - player.startY) / (player.targetY - player.startY)));
-          drawScale = player.enterStartScale + (1 - player.enterStartScale) * p;
-        }
-        const drawSize = player.size * drawScale;
-        const half = drawSize / 2;
-
-        const pImg = getPlayerSprite(moving, idles, bdles);
-        if (pImg) {
-          ctx.save();
-          ctx.translate(player.x, player.y);
-          const isBackOrFront =
-            interactionPhase === 'approaching' ||
-            interactionPhase === 'returning' ||
-            (player.facingBack && bdles.length > 0);
-          if (entrancePhase === 'done' && !isBackOrFront && player.facingRight) ctx.scale(-1, 1);
-          ctx.drawImage(pImg, -half, -half, drawSize, drawSize);
-          ctx.restore();
-        }
+      // Kumpulkan karakter untuk digambar terurut kedalaman (y)
+      const drawList = [];
+      const sNow = getServerNow();
+      if (gameMode === 'multi') {
+        Object.keys(remotePlayers).forEach(function (uid) {
+          const rp = remotePlayers[uid];
+          if (rp.state === 'hidden') return;
+          const chatAge = sNow - rp.chatAt;
+          const visibleChat = (rp.chat && rp.chatAt > 0 && chatAge < CHAT_DURATION_MS && chatAge > -30000) ? rp.chat : '';
+          drawList.push({
+            isSelf: false, x: rp.x, y: rp.y, scale: rp.scale,
+            facingRight: rp.facingRight, state: rp.state, frame: rp.frame,
+            name: rp.name, color: rp.color, chat: visibleChat
+          });
+        });
       }
+      if (showLocal) {
+        const localVisibleChat = (localChatText && Date.now() < localChatExpireAt) ? localChatText : '';
+        drawList.push({
+          isSelf: true, x: player.x, y: player.y, scale: localDrawScale,
+          facingRight: player.facingRight, state: localSpriteState, frame: localSpriteFrame,
+          name: myName || 'Kamu', color: '#4ade80', chat: localVisibleChat
+        });
+      }
+
+      drawList.sort(function (a, b) {
+        if (Math.abs(a.y - b.y) > 0.5) return a.y - b.y;
+        return a.isSelf ? 1 : (b.isSelf ? -1 : 0);
+      });
+
+      // Layer karakter (tanpa bayangan)
+      drawList.forEach(function (ent) {
+        const img = getSpriteByState(ent.state, ent.frame, idles, bdles);
+        if (!img) return;
+        const drawSize = player.size * ent.scale;
+        const half = drawSize / 2;
+        ctx.save();
+        ctx.translate(ent.x, ent.y);
+        if (!ent.isSelf) ctx.globalAlpha = 0.92;
+        const isBackOrFront = ent.state === 'front' || ent.state === 'back' || (ent.state === 'bdle' && bdles.length > 0);
+        const allowFlip = !ent.isSelf || entrancePhase === 'done';
+        if (allowFlip && !isBackOrFront && ent.facingRight) ctx.scale(-1, 1);
+        ctx.drawImage(img, -half, -half, drawSize, drawSize);
+        ctx.restore();
+      });
+
+      // Layer label nama & balon chat (hanya di mode Multiplayer)
+      if (gameMode === 'multi') {
+        drawList.forEach(function (ent) {
+          const drawSize = player.size * ent.scale;
+          drawTagAndBubble(ctx, ent.x, ent.y, drawSize, ent.name, ent.color, ent.isSelf, ent.chat);
+        });
+      }
+
       ctx.restore();
 
+      // Minimap (dengan titik pemain lain di mode Multiplayer)
       const px = canvas.width - 134;
       ctx.fillStyle = 'rgba(17,24,39,0.75)'; ctx.fillRect(px, 14, 120, 14);
       ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.strokeRect(px, 14, 120, 14);
-      ctx.fillStyle = '#4ade80'; ctx.beginPath();
-      ctx.arc(px + (player.x / WORLD_WIDTH) * 110 + 5, 21, 4.5, 0, Math.PI * 2); ctx.fill();
+      if (gameMode === 'multi') {
+        Object.keys(remotePlayers).forEach(function (uid) {
+          const rp = remotePlayers[uid];
+          if (rp.state === 'hidden') return;
+          ctx.fillStyle = rp.color;
+          ctx.beginPath();
+          ctx.arc(px + (rp.x / WORLD_WIDTH) * 110 + 5, 21, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      if (showLocal) {
+        ctx.fillStyle = '#4ade80'; ctx.beginPath();
+        ctx.arc(px + (player.x / WORLD_WIDTH) * 110 + 5, 21, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
 
       if (bgErr || errMsg) {
         ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(14, 14, 340, 28);
@@ -1014,7 +1921,7 @@
 
       if (dialog) {
         const bw = canvas.width - 36;
-        const lines = wrap(dialog.text, bw - 36);
+        const lines = wrapText(dialog.text, bw - 36);
         const bh = Math.max(135, 82 + lines.length * 22);
         const by = canvas.height - bh - 18;
         ctx.fillStyle = 'rgba(15,23,42,0.96)'; ctx.fillRect(18, by, bw, bh);
